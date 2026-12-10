@@ -1285,3 +1285,28 @@ export default App;
   width: 100%;
   text-align: right;
 }
+nav,
+.nav,
+.sidebar,
+.sidebar-nav,
+.menu,
+.menu-list {
+  flex-direction: column !important;
+}
+
+.sidebar nav,
+.sidebar-nav,
+.menu,
+.menu-list {
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+
+nav button,
+.nav button,
+.sidebar button,
+.menu button {
+  width: 100% !important;
+  text-align: right !important;
+}
