@@ -1274,3 +1274,14 @@ function App() {
 }
 
 export default App;
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+.sidebar nav button {
+  width: 100%;
+  text-align: right;
+}
