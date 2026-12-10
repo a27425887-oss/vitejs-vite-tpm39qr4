@@ -870,6 +870,5 @@ export default function App() {
 
         {page === 'داشبورد' && (
           <>
-            <section className="hero">
-              <div>
+            <section cl
           
