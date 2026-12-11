@@ -1,14 +1,23 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, CSSProperties } from 'react';
 import { supabase } from './supabase';
 import './App.css';
 
-type Row = Record<string, any>;
-type Page = 'dashboard' | 'customers' | 'products' | 'orders' | 'financial' | 'branches' | 'profile' | 'settings';
-type AuthMode = 'login' | 'signup' | 'forgot' | 'recovery';
+type Page =
+  | 'dashboard'
+  | 'customers'
+  | 'products'
+  | 'orders'
+  | 'financial'
+  | 'branches'
+  | 'profile'
+  | 'settings';
 
-const colors = {
+type AuthMode = 'login' | 'signup' | 'forgot' | 'recovery';
+type Row = Record<string, any>;
+
+const C = {
   navy: '#17213c',
   purple: '#7656e8',
   green: '#00a98f',
@@ -18,19 +27,19 @@ const colors = {
   muted: '#777d91',
 };
 
-const card: React.CSSProperties = {
+const card: CSSProperties = {
   background: '#fff',
-  border: `1px solid ${colors.border}`,
+  border: `1px solid ${C.border}`,
   borderRadius: 16,
   padding: 20,
   marginBottom: 18,
 };
 
-const input: React.CSSProperties = {
+const inputStyle: CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   padding: '12px 14px',
-  border: `1px solid ${colors.border}`,
+  border: `1px solid ${C.border}`,
   borderRadius: 10,
   fontSize: 14,
   marginTop: 7,
@@ -38,8 +47,8 @@ const input: React.CSSProperties = {
   background: '#fff',
 };
 
-const primaryButton: React.CSSProperties = {
-  background: colors.purple,
+const primary: CSSProperties = {
+  background: C.purple,
   color: '#fff',
   border: 0,
   borderRadius: 10,
@@ -48,14 +57,23 @@ const primaryButton: React.CSSProperties = {
   fontWeight: 700,
 };
 
-const secondaryButton: React.CSSProperties = {
+const secondary: CSSProperties = {
   background: '#fff',
-  color: colors.text,
-  border: `1px solid ${colors.border}`,
+  color: C.text,
+  border: `1px solid ${C.border}`,
   borderRadius: 10,
   padding: '10px 14px',
   cursor: 'pointer',
   fontWeight: 600,
+};
+
+const linkStyle: CSSProperties = {
+  border: 0,
+  background: 'transparent',
+  color: C.purple,
+  cursor: 'pointer',
+  fontWeight: 700,
+  padding: 5,
 };
 
 const money = (value: unknown) =>
@@ -86,7 +104,7 @@ function Field({
     <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
       {label}
       <input
-        style={input}
+        style={inputStyle}
         type={type}
         value={value}
         placeholder={placeholder}
@@ -100,8 +118,8 @@ function App() {
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-
   const [authMode, setAuthMode] = useState<AuthMode>('login');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -133,20 +151,20 @@ function App() {
 
   const user = session?.user;
 
-  const notifyError = (reason: any) => {
-    setError(reason?.message || 'خطایی رخ داد. دوباره تلاش کنید.');
+  const clearNotice = () => {
+    setError('');
     setMessage('');
   };
 
-  const clearNotice = () => {
-    setError('');
+  const showError = (reason: any) => {
+    setError(reason?.message || 'خطایی رخ داد. دوباره تلاش کنید.');
     setMessage('');
   };
 
   const loadOrganization = useCallback(async (userId: string) => {
     const { data: membership, error: membershipError } = await supabase
       .from('nova_memberships')
-      .select('organization_id,role,status')
+      .select('organization_id, role, status')
       .eq('user_id', userId)
       .eq('status', 'active')
       .limit(1)
@@ -159,13 +177,13 @@ function App() {
       return null;
     }
 
-    const { data, error: organizationError } = await supabase
+    const { data, error: orgError } = await supabase
       .from('nova_organizations')
       .select('*')
       .eq('id', membership.organization_id)
       .maybeSingle();
 
-    if (organizationError) throw organizationError;
+    if (orgError) throw orgError;
 
     setOrganization(data || null);
     return data || null;
@@ -230,7 +248,7 @@ function App() {
       setOrders(orderResult.data || []);
       setBranches(branchResult.data || []);
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -239,29 +257,27 @@ function App() {
   useEffect(() => {
     let mounted = true;
 
-    const checkSession = async () => {
-      const isRecovery = window.location.hash.includes('type=recovery');
-
-      if (isRecovery) setAuthMode('recovery');
+    async function initialize() {
+      const recovery = window.location.hash.includes('type=recovery');
+      if (recovery) setAuthMode('recovery');
 
       const { data, error: sessionError } = await supabase.auth.getSession();
 
       if (!mounted) return;
 
-      if (sessionError) notifyError(sessionError);
-
+      if (sessionError) showError(sessionError);
       setSession(data.session);
 
-      if (data.session && !isRecovery) {
+      if (data.session && !recovery) {
         await loadData(data.session.user.id);
       }
 
-      setLoading(false);
-    };
+      if (mounted) setLoading(false);
+    }
 
-    checkSession();
+    initialize();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(
+    const { data: listener } = supabase.auth.onAuthStateChange(
       (event, nextSession) => {
         setSession(nextSession);
 
@@ -278,7 +294,7 @@ function App() {
 
     return () => {
       mounted = false;
-      authListener.subscription.unsubscribe();
+      listener.subscription.unsubscribe();
     };
   }, [loadData]);
 
@@ -305,23 +321,28 @@ function App() {
           email: email.trim(),
           password,
           options: {
-            data: { full_name: fullName.trim(), account_type: 'seller' },
+            data: {
+              full_name: fullName.trim(),
+              account_type: 'seller',
+            },
           },
         });
 
         if (authError) throw authError;
 
         if (data.user && data.session) {
-          const { error: profileError } = await supabase.from('profiles').upsert({
-            id: data.user.id,
-            account_type: 'seller',
-            business_name: fullName.trim() || 'کسب‌وکار جدید',
-          });
+          const { error: profileError } = await supabase
+            .from('profiles')
+            .upsert({
+              id: data.user.id,
+              account_type: 'seller',
+              business_name: fullName.trim() || 'کسب‌وکار جدید',
+            });
 
           if (profileError) throw profileError;
           setMessage('حساب کاربری ساخته شد.');
         } else {
-          setMessage('ثبت‌نام انجام شد. ایمیل خود را برای تأیید حساب بررسی کنید.');
+          setMessage('ثبت‌نام انجام شد. ایمیل خود را برای تأیید بررسی کنید.');
         }
       }
 
@@ -354,7 +375,7 @@ function App() {
         setMessage('رمز عبور تغییر کرد. اکنون وارد شوید.');
       }
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -379,7 +400,7 @@ function App() {
     clearNotice();
 
     try {
-      const { data: org, error: organizationError } = await supabase
+      const { data: org, error: orgError } = await supabase
         .from('nova_organizations')
         .insert({
           name: businessName.trim() || 'کسب‌وکار NOVA',
@@ -388,7 +409,7 @@ function App() {
         .select()
         .single();
 
-      if (organizationError) throw organizationError;
+      if (orgError) throw orgError;
 
       const { error: membershipError } = await supabase
         .from('nova_memberships')
@@ -402,9 +423,9 @@ function App() {
       if (membershipError) throw membershipError;
 
       await loadData(user.id);
-      setMessage('فضای کسب‌وکار با موفقیت ایجاد شد.');
+      setMessage('فضای کسب‌وکار ایجاد شد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -437,9 +458,9 @@ function App() {
       setCustomerPhone('');
       setCustomerEmail('');
       await loadData(user.id);
-      setMessage('مشتری جدید ثبت شد.');
+      setMessage('مشتری ثبت شد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -482,7 +503,7 @@ function App() {
       await loadData(user.id);
       setMessage('محصول ثبت شد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -512,9 +533,9 @@ function App() {
 
       setBranchName('');
       await loadData(user.id);
-      setMessage('شعبه جدید ثبت شد.');
+      setMessage('شعبه ثبت شد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -522,7 +543,6 @@ function App() {
 
   async function deleteRecord(tableName: string, record: Row) {
     if (!user || !organization) return;
-
     if (!window.confirm('آیا از حذف این مورد مطمئن هستید؟')) return;
 
     setBusy(true);
@@ -538,9 +558,9 @@ function App() {
       if (deleteError) throw deleteError;
 
       await loadData(user.id);
-      setMessage('مورد انتخاب‌شده حذف شد.');
+      setMessage('مورد حذف شد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -562,9 +582,9 @@ function App() {
       if (updateError) throw updateError;
 
       await loadData(user.id);
-      setMessage('وضعیت انتشار محصول تغییر کرد.');
+      setMessage('وضعیت انتشار تغییر کرد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -588,7 +608,7 @@ function App() {
       await loadData(user.id);
       setMessage('وضعیت سفارش به‌روزرسانی شد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -613,7 +633,7 @@ function App() {
       await loadData(user.id);
       setMessage('پروفایل ذخیره شد.');
     } catch (reason) {
-      notifyError(reason);
+      showError(reason);
     } finally {
       setBusy(false);
     }
@@ -640,14 +660,14 @@ function App() {
         style={{
           ...card,
           margin: 0,
-          borderTop: `3px solid ${colors.purple}`,
+          borderTop: `3px solid ${C.purple}`,
         }}
       >
-        <div style={{ color: colors.muted, fontSize: 13 }}>{title}</div>
+        <div style={{ color: C.muted, fontSize: 13 }}>{title}</div>
         <div style={{ fontSize: 25, fontWeight: 900, margin: '12px 0' }}>
           {value}
         </div>
-        <div style={{ color: colors.muted, fontSize: 12 }}>{description}</div>
+        <div style={{ color: C.muted, fontSize: 12 }}>{description}</div>
       </div>
     );
   }
@@ -670,7 +690,7 @@ function App() {
                     textAlign: 'right',
                     padding: 12,
                     background: '#f7f7fb',
-                    borderBottom: `1px solid ${colors.border}`,
+                    borderBottom: `1px solid ${C.border}`,
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -688,7 +708,7 @@ function App() {
                     key={field}
                     style={{
                       padding: 12,
-                      borderBottom: `1px solid ${colors.border}`,
+                      borderBottom: `1px solid ${C.border}`,
                       whiteSpace: 'nowrap',
                     }}
                   >
@@ -700,9 +720,9 @@ function App() {
                   </td>
                 ))}
                 {tableName && (
-                  <td style={{ padding: 10, whiteSpace: 'nowrap' }}>
+                  <td style={{ padding: 10 }}>
                     <button
-                      style={{ ...secondaryButton, color: '#c0392b' }}
+                      style={{ ...secondary, color: '#c0392b' }}
                       onClick={() => deleteRecord(tableName, row)}
                     >
                       حذف
@@ -715,7 +735,7 @@ function App() {
               <tr>
                 <td
                   colSpan={headings.length + (tableName ? 1 : 0)}
-                  style={{ padding: 20, textAlign: 'center', color: colors.muted }}
+                  style={{ padding: 20, textAlign: 'center', color: C.muted }}
                 >
                   اطلاعاتی برای نمایش وجود ندارد.
                 </td>
@@ -733,8 +753,8 @@ function App() {
         minHeight: '100vh',
         display: 'grid',
         placeItems: 'center',
-        background: colors.bg,
-        color: colors.navy,
+        background: C.bg,
+        color: C.navy,
         direction: 'rtl',
       }}>
         در حال بارگذاری NOVA BUSINESS ELITE...
@@ -743,7 +763,7 @@ function App() {
   }
 
   if (!session) {
-    const authTitles: Record<AuthMode, string> = {
+    const titles: Record<AuthMode, string> = {
       login: 'ورود به حساب کاربری',
       signup: 'ایجاد حساب جدید',
       forgot: 'بازیابی رمز عبور',
@@ -753,7 +773,7 @@ function App() {
     return (
       <main style={{
         minHeight: '100vh',
-        background: `linear-gradient(135deg, ${colors.navy}, #34305d)`,
+        background: `linear-gradient(135deg, ${C.navy}, #34305d)`,
         display: 'grid',
         placeItems: 'center',
         padding: 18,
@@ -768,16 +788,16 @@ function App() {
           padding: 28,
         }}>
           <div style={{ textAlign: 'center', marginBottom: 25 }}>
-            <div style={{ fontSize: 25, fontWeight: 900, color: colors.navy }}>
-              NOVA <span style={{ color: colors.purple }}>BUSINESS</span>
+            <div style={{ fontSize: 25, fontWeight: 900, color: C.navy }}>
+              NOVA <span style={{ color: C.purple }}>BUSINESS</span>
             </div>
-            <div style={{ color: colors.muted, fontSize: 11, letterSpacing: 2 }}>
+            <div style={{ color: C.muted, fontSize: 11, letterSpacing: 2 }}>
               ELITE BUSINESS MANAGEMENT
             </div>
           </div>
 
           <h2 style={{ textAlign: 'center', fontSize: 20 }}>
-            {authTitles[authMode]}
+            {titles[authMode]}
           </h2>
 
           {error && (
@@ -832,7 +852,7 @@ function App() {
             <button
               type="submit"
               disabled={busy}
-              style={{ ...primaryButton, width: '100%', padding: 13 }}
+              style={{ ...primary, width: '100%', padding: 13 }}
             >
               {busy ? 'لطفاً صبر کنید...' :
                 authMode === 'login' ? 'ورود' :
@@ -852,16 +872,16 @@ function App() {
           }}>
             {authMode === 'login' && (
               <>
-                <button style={linkButton} onClick={() => { clearNotice(); setAuthMode('signup'); }}>
+                <button style={linkStyle} onClick={() => { clearNotice(); setAuthMode('signup'); }}>
                   حساب ندارید؟ ثبت‌نام کنید
                 </button>
-                <button style={linkButton} onClick={() => { clearNotice(); setAuthMode('forgot'); }}>
+                <button style={linkStyle} onClick={() => { clearNotice(); setAuthMode('forgot'); }}>
                   رمز عبور را فراموش کرده‌اید؟
                 </button>
               </>
             )}
             {authMode !== 'login' && (
-              <button style={linkButton} onClick={() => { clearNotice(); setAuthMode('login'); }}>
+              <button style={linkStyle} onClick={() => { clearNotice(); setAuthMode('login'); }}>
                 بازگشت به ورود
               </button>
             )}
@@ -885,13 +905,13 @@ function App() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: colors.bg,
-      color: colors.text,
+      background: C.bg,
+      color: C.text,
       direction: 'rtl',
       fontFamily: 'Vazirmatn, Arial, sans-serif',
     }}>
       <header style={{
-        background: colors.navy,
+        background: C.navy,
         color: '#fff',
         padding: '17px 22px',
         display: 'flex',
@@ -910,7 +930,7 @@ function App() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 12 }}>{user?.email}</span>
-          <button style={secondaryButton} onClick={logout}>خروج</button>
+          <button style={secondary} onClick={logout}>خروج</button>
         </div>
       </header>
 
@@ -923,10 +943,10 @@ function App() {
           width: 205,
           minWidth: 150,
           background: '#fff',
-          borderLeft: `1px solid ${colors.border}`,
+          borderLeft: `1px solid ${C.border}`,
           padding: 12,
         }}>
-          <div style={{ fontWeight: 800, padding: '15px 10px', color: colors.purple }}>
+          <div style={{ fontWeight: 800, padding: '15px 10px', color: C.purple }}>
             منوی اصلی
           </div>
           {menu.map(item => (
@@ -943,7 +963,7 @@ function App() {
                 marginBottom: 5,
                 cursor: 'pointer',
                 background: page === item.id ? '#f0edff' : 'transparent',
-                color: page === item.id ? colors.purple : colors.text,
+                color: page === item.id ? C.purple : C.text,
                 fontWeight: page === item.id ? 800 : 500,
               }}
             >
@@ -972,12 +992,12 @@ function App() {
               <h1 style={{ fontSize: 22, margin: 0 }}>
                 {menu.find(item => item.id === page)?.label}
               </h1>
-              <p style={{ color: colors.muted, fontSize: 12, margin: '5px 0' }}>
+              <p style={{ color: C.muted, fontSize: 12, margin: '5px 0' }}>
                 مدیریت هوشمند و یکپارچه کسب‌وکار
               </p>
             </div>
             <button
-              style={secondaryButton}
+              style={secondary}
               disabled={busy}
               onClick={() => loadData(user.id)}
             >
@@ -998,7 +1018,7 @@ function App() {
           )}
 
           {busy && (
-            <div style={{ color: colors.muted, marginBottom: 12, fontSize: 13 }}>
+            <div style={{ color: C.muted, marginBottom: 12, fontSize: 13 }}>
               در حال انجام عملیات...
             </div>
           )}
@@ -1006,7 +1026,7 @@ function App() {
           {!organization && (
             <section style={card}>
               <h2 style={{ marginTop: 0 }}>راه‌اندازی فضای کسب‌وکار</h2>
-              <p style={{ color: colors.muted, fontSize: 13 }}>
+              <p style={{ color: C.muted, fontSize: 13 }}>
                 برای شروع، نام کسب‌وکار خود را وارد کنید و فضای مدیریت را بسازید.
               </p>
               <Field
@@ -1016,7 +1036,7 @@ function App() {
                 placeholder="مثلاً شرکت نووا"
               />
               <button
-                style={primaryButton}
+                style={primary}
                 disabled={busy}
                 onClick={createOrganization}
               >
@@ -1029,7 +1049,7 @@ function App() {
             <>
               <section style={{
                 ...card,
-                background: `linear-gradient(110deg, ${colors.navy}, #39336a)`,
+                background: `linear-gradient(110deg, ${C.navy}, #39336a)`,
                 color: '#fff',
                 padding: 26,
               }}>
@@ -1068,16 +1088,11 @@ function App() {
                   <Field label="شماره تماس" value={customerPhone} onChange={setCustomerPhone} />
                   <Field label="ایمیل" type="email" value={customerEmail} onChange={setCustomerEmail} />
                 </div>
-                <button style={primaryButton} disabled={busy || !organization}>
+                <button style={primary} disabled={busy || !organization}>
                   افزودن مشتری
                 </button>
               </form>
-              {dataTable(
-                ['نام مشتری', 'شماره تماس', 'ایمیل'],
-                customers,
-                ['name', 'phone', 'email'],
-                'customers'
-              )}
+              {dataTable(['نام مشتری', 'شماره تماس', 'ایمیل'], customers, ['name', 'phone', 'email'], 'customers')}
             </section>
           )}
 
@@ -1095,7 +1110,7 @@ function App() {
                   <Field label="قیمت به تومان" type="number" value={productPrice} onChange={setProductPrice} />
                   <Field label="موجودی" type="number" value={productStock} onChange={setProductStock} />
                 </div>
-                <button style={primaryButton} disabled={busy || !organization}>
+                <button style={primary} disabled={busy || !organization}>
                   ثبت محصول
                 </button>
               </form>
@@ -1122,11 +1137,11 @@ function App() {
                           {product.is_published ? 'منتشرشده' : 'پیش‌نویس'}
                         </td>
                         <td style={{ padding: 11, whiteSpace: 'nowrap' }}>
-                          <button style={secondaryButton} onClick={() => toggleProduct(product)}>
+                          <button style={secondary} onClick={() => toggleProduct(product)}>
                             {product.is_published ? 'لغو انتشار' : 'انتشار'}
                           </button>
                           <button
-                            style={{ ...secondaryButton, color: '#c0392b', marginRight: 5 }}
+                            style={{ ...secondary, color: '#c0392b', marginRight: 5 }}
                             onClick={() => deleteRecord('products', product)}
                           >
                             حذف
@@ -1170,7 +1185,7 @@ function App() {
                         <td style={{ padding: 11 }}>{order.status || 'pending'}</td>
                         <td style={{ padding: 11 }}>
                           <select
-                            style={{ ...input, minWidth: 140, margin: 0 }}
+                            style={{ ...inputStyle, minWidth: 140, margin: 0 }}
                             value={order.status || 'pending'}
                             onChange={event => updateOrderStatus(order, event.target.value)}
                           >
@@ -1209,8 +1224,8 @@ function App() {
                 {stat('میانگین سفارش', money(orders.length ? totalSales / orders.length : 0), 'میانگین مبلغ سفارش')}
                 {stat('سفارش تکمیل‌شده', String(orders.filter(o => o.status === 'completed').length), 'سفارش‌های تکمیل‌شده')}
               </div>
-              <p style={{ color: colors.muted, fontSize: 12, marginTop: 18 }}>
-                این گزارش بر اساس اطلاعات موجود در جدول سفارش‌ها محاسبه می‌شود و جایگزین حسابداری رسمی نیست.
+              <p style={{ color: C.muted, fontSize: 12, marginTop: 18 }}>
+                این گزارش بر اساس اطلاعات جدول سفارش‌ها محاسبه می‌شود.
               </p>
             </section>
           )}
@@ -1220,16 +1235,11 @@ function App() {
               <h2 style={{ marginTop: 0 }}>مدیریت شعبه‌ها</h2>
               <form onSubmit={addBranch}>
                 <Field label="نام شعبه جدید" value={branchName} onChange={setBranchName} />
-                <button style={primaryButton} disabled={busy || !organization}>
+                <button style={primary} disabled={busy || !organization}>
                   افزودن شعبه
                 </button>
               </form>
-              {dataTable(
-                ['نام شعبه', 'کد شعبه', 'وضعیت'],
-                branches,
-                ['name', 'code', 'is_active'],
-                'nova_branches'
-              )}
+              {dataTable(['نام شعبه', 'کد شعبه', 'وضعیت'], branches, ['name', 'code', 'is_active'], 'nova_branches')}
             </section>
           )}
 
@@ -1244,13 +1254,13 @@ function App() {
                 />
                 <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
                   ایمیل حساب
-                  <input style={input} value={user?.email || ''} readOnly />
+                  <input style={inputStyle} value={user?.email || ''} readOnly />
                 </label>
-                <button style={primaryButton} disabled={busy}>
+                <button style={primary} disabled={busy}>
                   ذخیره تغییرات
                 </button>
               </form>
-              <p style={{ color: colors.muted, fontSize: 12 }}>
+              <p style={{ color: C.muted, fontSize: 12 }}>
                 نوع حساب: {profile.account_type || 'seller'}
               </p>
             </section>
@@ -1261,12 +1271,11 @@ function App() {
               <h2 style={{ marginTop: 0 }}>تنظیمات حساب</h2>
               <p>ایمیل: {user?.email}</p>
               <p>نام کسب‌وکار: {organization?.name || 'هنوز ایجاد نشده'}</p>
-              <p>شناسه حساب: {user?.id}</p>
-              <button style={secondaryButton} onClick={() => loadData(user.id)}>
+              <button style={secondary} onClick={() => loadData(user.id)}>
                 همگام‌سازی اطلاعات
               </button>
               <button
-                style={{ ...secondaryButton, color: '#c0392b', marginRight: 8 }}
+                style={{ ...secondary, color: '#c0392b', marginRight: 8 }}
                 onClick={logout}
               >
                 خروج از حساب
@@ -1276,7 +1285,7 @@ function App() {
 
           <footer style={{
             textAlign: 'center',
-            color: colors.muted,
+            color: C.muted,
             fontSize: 11,
             padding: 25,
           }}>
@@ -1287,14 +1296,5 @@ function App() {
     </div>
   );
 }
-
-const linkButton: React.CSSProperties = {
-  border: 0,
-  background: 'transparent',
-  color: colors.purple,
-  cursor: 'pointer',
-  fontWeight: 700,
-  padding: 5,
-};
 
 export default App;
