@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
 import { supabase } from './supabase';
@@ -177,6 +176,47 @@ function App() {
       return null;
     }
 
+    const { data, error: orgError } = await supabase
+      .from('nova_organizations')
+      .select('*')
+      .eq('id', membership.organization_id)
+      .maybeSingle();
+
+    if (orgError) throw orgError;
+
+    setOrganization(data || null);
+    return data || null;
+  }, []);
+
+  const loadData = useCallback(async (userId: string) => {
+    setBusy(true);
+    clearNotice();
+
+    try {
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      setProfile(profileData || {});
+      setBusinessName(profileData?.business_name || '');
+
+      const org = await loadOrganization(userId);
+
+      if (!org) {
+        setCustomers([]);
+        setProducts([]);
+        setOrders([]);
+        setBranches([]);
+        return;
+      }
+
+      const [customerResult, productResult, orderResult, branchResult] =
+        await Promise.all([
+          supabase.from('customers') 
     const { data, error: orgError } = await supabase
       .from('nova_organizations')
       .select('*')
@@ -398,7 +438,6 @@ function App() {
 
     setBusy(true);
     clearNotice();
-
     try {
       const { data: org, error: orgError } = await supabase
         .from('nova_organizations')
@@ -617,7 +656,6 @@ function App() {
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
     if (!user) return;
-
     setBusy(true);
     clearNotice();
 
@@ -746,88 +784,6 @@ function App() {
       </div>
     );
   }
-
-  if (loading) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        background: C.bg,
-        color: C.navy,
-        direction: 'rtl',
-      }}>
-        در حال بارگذاری NOVA BUSINESS ELITE...
-      </div>
-    );
-  }
-
-  if (!session) {
-    const titles: Record<AuthMode, string> = {
-      login: 'ورود به حساب کاربری',
-      signup: 'ایجاد حساب جدید',
-      forgot: 'بازیابی رمز عبور',
-      recovery: 'انتخاب رمز عبور جدید',
-    };
-
-    return (
-      <main style={{
-        minHeight: '100vh',
-        background: `linear-gradient(135deg, ${C.navy}, #34305d)`,
-        display: 'grid',
-        placeItems: 'center',
-        padding: 18,
-        direction: 'rtl',
-        fontFamily: 'Vazirmatn, Arial, sans-serif',
-      }}>
-        <section style={{
-          ...card,
-          width: '100%',
-          maxWidth: 430,
-          boxSizing: 'border-box',
-          padding: 28,
-        }}>
-          <div style={{ textAlign: 'center', marginBottom: 25 }}>
-            <div style={{ fontSize: 25, fontWeight: 900, color: C.navy }}>
-              NOVA <span style={{ color: C.purple }}>BUSINESS</span>
-            </div>
-            <div style={{ color: C.muted, fontSize: 11, letterSpacing: 2 }}>
-              ELITE BUSINESS MANAGEMENT
-            </div>
-          </div>
-
-          <h2 style={{ textAlign: 'center', fontSize: 20 }}>
-            {titles[authMode]}
-          </h2>
-
-          {error && (
-            <p style={{ color: '#b42318', background: '#fff0ef', padding: 12, borderRadius: 9 }}>
-              {error}
-            </p>
-          )}
-
-          {message && (
-            <p style={{ color: '#16834b', background: '#edfff5', padding: 12, borderRadius: 9 }}>
-              {message}
-            </p>
-          )}
-
-          <form onSubmit={handleAuth}>
-            {authMode === 'signup' && (
-              <Field
-                label="نام شما یا نام کسب‌وکار"
-                value={fullName}
-                onChange={setFullName}
-              />
-            )}
-
-            {(authMode === 'login' || authMode === 'signup' || authMode === 'forgot') && (
-              <Field
-                label="ایمیل"
-                type="email"
-                value={email}
-                onChange={setEmail}
-                placeholder="name@example.com"
               />
             )}
 
@@ -980,74 +936,6 @@ function App() {
           maxWidth: 1450,
           margin: '0 auto',
         }}>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 10,
-            marginBottom: 18,
-          }}>
-            <div>
-              <h1 style={{ fontSize: 22, margin: 0 }}>
-                {menu.find(item => item.id === page)?.label}
-              </h1>
-              <p style={{ color: C.muted, fontSize: 12, margin: '5px 0' }}>
-                مدیریت هوشمند و یکپارچه کسب‌وکار
-              </p>
-            </div>
-            <button
-              style={secondary}
-              disabled={busy}
-              onClick={() => loadData(user.id)}
-            >
-              ↻ به‌روزرسانی
-            </button>
-          </div>
-
-          {error && (
-            <div style={{ ...card, color: '#b42318', background: '#fff5f4' }}>
-              {error}
-            </div>
-          )}
-
-          {message && (
-            <div style={{ ...card, color: '#16834b', background: '#effcf5' }}>
-              {message}
-            </div>
-          )}
-
-          {busy && (
-            <div style={{ color: C.muted, marginBottom: 12, fontSize: 13 }}>
-              در حال انجام عملیات...
-            </div>
-          )}
-
-          {!organization && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>راه‌اندازی فضای کسب‌وکار</h2>
-              <p style={{ color: C.muted, fontSize: 13 }}>
-                برای شروع، نام کسب‌وکار خود را وارد کنید و فضای مدیریت را بسازید.
-              </p>
-              <Field
-                label="نام کسب‌وکار"
-                value={businessName}
-                onChange={setBusinessName}
-                placeholder="مثلاً شرکت نووا"
-              />
-              <button
-                style={primary}
-                disabled={busy}
-                onClick={createOrganization}
-              >
-                ایجاد فضای کسب‌وکار
-              </button>
-            </section>
-          )}
-
-          {page === 'dashboard' && organization && (
-            <>
-              <section style={{
                 ...card,
                 background: `linear-gradient(110deg, ${C.navy}, #39336a)`,
                 color: '#fff',
