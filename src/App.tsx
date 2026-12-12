@@ -129,7 +129,7 @@ function App() {
   const [message, setMessage] = useState('');
 
   const [organization, setOrganization] = useState<Row | null>(null);
-  const [profile, setProfile] = useState<Row>({});
+ 
   const [businessName, setBusinessName] = useState('');
 
   const [customers, setCustomers] = useState<Row[]>([]);
@@ -202,7 +202,7 @@ function App() {
 
       if (profileError) throw profileError;
 
-      setProfile(profileData || {});
+      
       setBusinessName(profileData?.business_name || '');
 
       const org = await loadOrganization(userId);
@@ -224,6 +224,10 @@ function App() {
 
           supabase.from('products')
             .select('*')
+if (!organization) {
+  showError('سازمان یافت نشد');
+  return;
+}
             .eq('organization_id', org.id)
             .order('created_at', { ascending: false }),
 
