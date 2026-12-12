@@ -573,6 +573,10 @@ function App() {
 
   async function deleteProduct(record: Row) {
     if (!user?.id || !window.confirm('این محصول حذف شود؟')) return;
+  if (!organization) {
+    showError('سازمان یافت نشد');
+    return;
+  }
 
     setBusy(true);
     clearNotice();
