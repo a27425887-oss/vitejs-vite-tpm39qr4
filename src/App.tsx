@@ -1554,8 +1554,8 @@ if (!organization) {
             <h3 style={{ color: C.navy, marginTop: 0 }}>
               اطلاعات فضای کاری
             </h3>
-            <p>نام: {organization.name || '—'}</p>
-            <p>شناسه: {organization.id}</p>
+            <p>نام: {organization?.name || '—'}</p>
+           <p>شناسه: {organization?.id || '—'}</p>
           </div>
 
           <div style={card}>
