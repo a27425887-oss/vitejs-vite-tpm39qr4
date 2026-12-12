@@ -147,6 +147,7 @@ function App() {
   const [productStock, setProductStock] = useState('');
 
   const [branchName, setBranchName] = useState('');
+  const [searchText, setSearchText] = useState('');
 
   const user = session?.user;
 
@@ -176,47 +177,6 @@ function App() {
       return null;
     }
 
-    const { data, error: orgError } = await supabase
-      .from('nova_organizations')
-      .select('*')
-      .eq('id', membership.organization_id)
-      .maybeSingle();
-
-    if (orgError) throw orgError;
-
-    setOrganization(data || null);
-    return data || null;
-  }, []);
-
-  const loadData = useCallback(async (userId: string) => {
-    setBusy(true);
-    clearNotice();
-
-    try {
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      setProfile(profileData || {});
-      setBusinessName(profileData?.business_name || '');
-
-      const org = await loadOrganization(userId);
-
-      if (!org) {
-        setCustomers([]);
-        setProducts([]);
-        setOrders([]);
-        setBranches([]);
-        return;
-      }
-
-      const [customerResult, productResult, orderResult, branchResult] =
-        await Promise.all([
-          supabase.from('customers') 
     const { data, error: orgError } = await supabase
       .from('nova_organizations')
       .select('*')
@@ -297,23 +257,26 @@ function App() {
   useEffect(() => {
     let mounted = true;
 
-    async function initialize() {
-      const recovery = window.location.hash.includes('type=recovery');
-      if (recovery) setAuthMode('recovery');
+    const initialize = async () => {
+      if (window.location.hash.includes('type=recovery')) {
+        setAuthMode('recovery');
+      }
 
-      const { data, error: sessionError } = await supabase.auth.getSession();
+      const { data, error: sessionError } =
+        await supabase.auth.getSession();
 
       if (!mounted) return;
 
       if (sessionError) showError(sessionError);
+
       setSession(data.session);
 
-      if (data.session && !recovery) {
+      if (data.session && !window.location.hash.includes('type=recovery')) {
         await loadData(data.session.user.id);
       }
 
       if (mounted) setLoading(false);
-    }
+    };
 
     initialize();
 
@@ -326,7 +289,6 @@ function App() {
         }
 
         if (event === 'SIGNED_IN' && nextSession) {
-          setAuthMode('login');
           loadData(nextSession.user.id);
         }
       }
@@ -345,14 +307,14 @@ function App() {
 
     try {
       if (authMode === 'login') {
-        const { error: authError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (authError) throw authError;
-      }
+        const { error: authError } =
+          await supabase.auth.signInWithPassword({
+            email: email.trim(),
+            password,
+          });
 
-      if (authMode === 'signup') {
+        if (authError) throw authError;
+      } else if (authMode === 'signup') {
         if (password.length < 6) {
           throw new Error('رمز عبور باید حداقل ۶ کاراکتر باشد.');
         }
@@ -384,19 +346,15 @@ function App() {
         } else {
           setMessage('ثبت‌نام انجام شد. ایمیل خود را برای تأیید بررسی کنید.');
         }
-      }
-
-      if (authMode === 'forgot') {
-        const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-          email.trim(),
-          { redirectTo: window.location.origin }
-        );
+      } else if (authMode === 'forgot') {
+        const { error: resetError } =
+          await supabase.auth.resetPasswordForEmail(email.trim(), {
+            redirectTo: window.location.origin,
+          });
 
         if (resetError) throw resetError;
         setMessage('لینک بازیابی رمز عبور ارسال شد.');
-      }
-
-      if (authMode === 'recovery') {
+      } else if (authMode === 'recovery') {
         if (newPassword.length < 6) {
           throw new Error('رمز جدید باید حداقل ۶ کاراکتر باشد.');
         }
@@ -420,8 +378,8 @@ function App() {
       setBusy(false);
     }
   }
-
   async function logout() {
+    setBusy(true);
     await supabase.auth.signOut();
     setSession(null);
     setOrganization(null);
@@ -429,23 +387,29 @@ function App() {
     setProducts([]);
     setOrders([]);
     setBranches([]);
-    setPage('dashboard');
     setAuthMode('login');
+    setBusy(false);
   }
 
-  async function createOrganization() {
-    if (!user) return;
+  async function createOrganization(event: FormEvent) {
+    event.preventDefault();
+
+    if (!user?.id || !businessName.trim()) {
+      setError('نام کسب‌وکار را وارد کنید.');
+      return;
+    }
 
     setBusy(true);
     clearNotice();
+
     try {
       const { data: org, error: orgError } = await supabase
         .from('nova_organizations')
         .insert({
-          name: businessName.trim() || 'کسب‌وکار NOVA',
+          name: businessName.trim(),
           owner_user_id: user.id,
         })
-        .select()
+        .select('*')
         .single();
 
       if (orgError) throw orgError;
@@ -461,8 +425,9 @@ function App() {
 
       if (membershipError) throw membershipError;
 
+      setOrganization(org);
+      setMessage('فضای کسب‌وکار با موفقیت ساخته شد.');
       await loadData(user.id);
-      setMessage('فضای کسب‌وکار ایجاد شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -472,9 +437,8 @@ function App() {
 
   async function addCustomer(event: FormEvent) {
     event.preventDefault();
-    if (!user || !organization) return;
 
-    if (!customerName.trim()) {
+    if (!user?.id || !organization?.id || !customerName.trim()) {
       setError('نام مشتری را وارد کنید.');
       return;
     }
@@ -483,21 +447,23 @@ function App() {
     clearNotice();
 
     try {
-      const { error: insertError } = await supabase.from('customers').insert({
-        user_id: user.id,
-        organization_id: organization.id,
-        name: customerName.trim(),
-        phone: customerPhone.trim(),
-        email: customerEmail.trim() || null,
-      });
+      const { error: insertError } = await supabase
+        .from('customers')
+        .insert({
+          user_id: user.id,
+          organization_id: organization.id,
+          name: customerName.trim(),
+          phone: customerPhone.trim() || null,
+          email: customerEmail.trim() || null,
+        });
 
       if (insertError) throw insertError;
 
       setCustomerName('');
       setCustomerPhone('');
       setCustomerEmail('');
+      setMessage('مشتری جدید اضافه شد.');
       await loadData(user.id);
-      setMessage('مشتری ثبت شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -507,15 +473,9 @@ function App() {
 
   async function addProduct(event: FormEvent) {
     event.preventDefault();
-    if (!user || !organization) return;
 
-    if (!productName.trim()) {
+    if (!user?.id || !organization?.id || !productName.trim()) {
       setError('نام محصول را وارد کنید.');
-      return;
-    }
-
-    if (Number(productPrice) < 0 || Number(productStock) < 0) {
-      setError('قیمت و موجودی نمی‌توانند منفی باشند.');
       return;
     }
 
@@ -523,15 +483,17 @@ function App() {
     clearNotice();
 
     try {
-      const { error: insertError } = await supabase.from('products').insert({
-        user_id: user.id,
-        organization_id: organization.id,
-        name: productName.trim(),
-        category: productCategory.trim() || 'عمومی',
-        price: Number(productPrice || 0),
-        stock: Number(productStock || 0),
-        is_published: false,
-      });
+      const { error: insertError } = await supabase
+        .from('products')
+        .insert({
+          user_id: user.id,
+          organization_id: organization.id,
+          name: productName.trim(),
+          category: productCategory.trim() || null,
+          price: Number(productPrice) || 0,
+          stock: Number(productStock) || 0,
+          is_published: false,
+        });
 
       if (insertError) throw insertError;
 
@@ -539,8 +501,8 @@ function App() {
       setProductCategory('');
       setProductPrice('');
       setProductStock('');
+      setMessage('محصول جدید اضافه شد.');
       await loadData(user.id);
-      setMessage('محصول ثبت شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -550,9 +512,8 @@ function App() {
 
   async function addBranch(event: FormEvent) {
     event.preventDefault();
-    if (!organization || !user) return;
 
-    if (!branchName.trim()) {
+    if (!user?.id || !organization?.id || !branchName.trim()) {
       setError('نام شعبه را وارد کنید.');
       return;
     }
@@ -561,18 +522,20 @@ function App() {
     clearNotice();
 
     try {
-      const { error: insertError } = await supabase.from('nova_branches').insert({
-        organization_id: organization.id,
-        name: branchName.trim(),
-        code: `BR-${Date.now().toString().slice(-6)}`,
-        is_active: true,
-      });
+      const { error: insertError } = await supabase
+        .from('nova_branches')
+        .insert({
+          organization_id: organization.id,
+          name: branchName.trim(),
+          code: `BR-${Date.now().toString().slice(-6)}`,
+          is_active: true,
+        });
 
       if (insertError) throw insertError;
 
       setBranchName('');
+      setMessage('شعبه جدید اضافه شد.');
       await loadData(user.id);
-      setMessage('شعبه ثبت شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -580,24 +543,23 @@ function App() {
     }
   }
 
-  async function deleteRecord(tableName: string, record: Row) {
-    if (!user || !organization) return;
-    if (!window.confirm('آیا از حذف این مورد مطمئن هستید؟')) return;
+  async function deleteCustomer(record: Row) {
+    if (!user?.id || !window.confirm('این مشتری حذف شود؟')) return;
 
     setBusy(true);
     clearNotice();
 
     try {
       const { error: deleteError } = await supabase
-        .from(tableName)
+        .from('customers')
         .delete()
         .eq('id', record.id)
         .eq('organization_id', organization.id);
 
       if (deleteError) throw deleteError;
 
+      setMessage('مشتری حذف شد.');
       await loadData(user.id);
-      setMessage('مورد حذف شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -605,47 +567,23 @@ function App() {
     }
   }
 
-  async function toggleProduct(product: Row) {
-    if (!user || !organization) return;
+  async function deleteProduct(record: Row) {
+    if (!user?.id || !window.confirm('این محصول حذف شود؟')) return;
 
     setBusy(true);
     clearNotice();
 
     try {
-      const { error: updateError } = await supabase
+      const { error: deleteError } = await supabase
         .from('products')
-        .update({ is_published: !product.is_published })
-        .eq('id', product.id)
+        .delete()
+        .eq('id', record.id)
         .eq('organization_id', organization.id);
 
-      if (updateError) throw updateError;
+      if (deleteError) throw deleteError;
 
+      setMessage('محصول حذف شد.');
       await loadData(user.id);
-      setMessage('وضعیت انتشار تغییر کرد.');
-    } catch (reason) {
-      showError(reason);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function updateOrderStatus(order: Row, status: string) {
-    if (!user || !organization) return;
-
-    setBusy(true);
-    clearNotice();
-
-    try {
-      const { error: updateError } = await supabase
-        .from('orders')
-        .update({ status })
-        .eq('id', order.id)
-        .eq('organization_id', organization.id);
-
-      if (updateError) throw updateError;
-
-      await loadData(user.id);
-      setMessage('وضعیت سفارش به‌روزرسانی شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -655,21 +593,25 @@ function App() {
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
-    if (!user) return;
+
+    if (!user?.id) return;
+
     setBusy(true);
     clearNotice();
 
     try {
-      const { error: saveError } = await supabase.from('profiles').upsert({
-        id: user.id,
-        business_name: businessName.trim(),
-        account_type: profile.account_type || 'seller',
-      });
+      const { error: saveError } = await supabase
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          business_name: businessName.trim(),
+          account_type: 'seller',
+        });
 
       if (saveError) throw saveError;
 
+      setMessage('اطلاعات کسب‌وکار ذخیره شد.');
       await loadData(user.id);
-      setMessage('پروفایل ذخیره شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -677,506 +619,1120 @@ function App() {
     }
   }
 
+  async function toggleProduct(record: Row) {
+    if (!user?.id || !organization?.id) return;
+
+    setBusy(true);
+    clearNotice();
+
+    try {
+      const { error: updateError } = await supabase
+        .from('products')
+        .update({ is_published: !record.is_published })
+        .eq('id', record.id)
+        .eq('organization_id', organization.id);
+
+      if (updateError) throw updateError;
+
+      await loadData(user.id);
+      setMessage('وضعیت محصول تغییر کرد.');
+    } catch (reason) {
+      showError(reason);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const filteredCustomers = useMemo(() => {
+    const term = searchText.trim().toLowerCase();
+
+    if (!term) return customers;
+
+    return customers.filter(record =>
+      [
+        record.name,
+        record.phone,
+        record.email,
+      ].some(value =>
+        String(value || '').toLowerCase().includes(term)
+      )
+    );
+  }, [customers, searchText]);
+
   const totalSales = useMemo(
-    () => orders.reduce((sum, order) => sum + Number(order.total || 0), 0),
+    () =>
+      orders.reduce(
+        (sum, order) =>
+          sum + Number(
+            order.total_amount ??
+            order.total ??
+            order.amount ??
+            0
+          ),
+        0
+      ),
     [orders]
   );
 
   const totalStock = useMemo(
-    () => products.reduce((sum, product) => sum + Number(product.stock || 0), 0),
+    () =>
+      products.reduce(
+        (sum, product) => sum + Number(product.stock || 0),
+        0
+      ),
     [products]
   );
 
-  const pendingOrders = orders.filter(
-    order => order.status === 'pending' || !order.status
-  ).length;
-
-  function stat(title: string, value: string, description: string) {
+  const pendingOrders = useMemo(
+    () =>
+      orders.filter(order =>
+        ['pending', 'در انتظار', 'در انتظار پرداخت'].includes(
+          String(order.status || '').toLowerCase()
+        )
+      ).length,
+    [orders]
+  );
+  function noticeArea() {
     return (
-      <div
-        key={title}
-        style={{
-          ...card,
-          margin: 0,
-          borderTop: `3px solid ${C.purple}`,
-        }}
-      >
-        <div style={{ color: C.muted, fontSize: 13 }}>{title}</div>
-        <div style={{ fontSize: 25, fontWeight: 900, margin: '12px 0' }}>
-          {value}
-        </div>
-        <div style={{ color: C.muted, fontSize: 12 }}>{description}</div>
+      <>
+        {error && (
+          <div
+            style={{
+              background: '#fff0f0',
+              color: '#b42318',
+              padding: 13,
+              borderRadius: 10,
+              marginBottom: 16,
+              border: '1px solid #ffd4d4',
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {message && (
+          <div
+            style={{
+              background: '#eafaf5',
+              color: '#08785f',
+              padding: 13,
+              borderRadius: 10,
+              marginBottom: 16,
+              border: '1px solid #c9f0e3',
+            }}
+          >
+            {message}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  function pageTitle(title: string, description: string) {
+    return (
+      <div style={{ marginBottom: 22 }}>
+        <h1 style={{ margin: 0, fontSize: 25, color: C.navy }}>
+          {title}
+        </h1>
+        <p style={{ color: C.muted, marginTop: 8, fontSize: 13 }}>
+          {description}
+        </p>
       </div>
     );
   }
 
-  function dataTable(
-    headings: string[],
-    rows: Row[],
-    fields: string[],
-    tableName?: string
+  function statCard(
+    title: string,
+    value: string | number,
+    description: string
   ) {
     return (
-      <div style={{ overflowX: 'auto', marginTop: 15 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 520 }}>
-          <thead>
-            <tr>
-              {headings.map(heading => (
-                <th
-                  key={heading}
-                  style={{
-                    textAlign: 'right',
-                    padding: 12,
-                    background: '#f7f7fb',
-                    borderBottom: `1px solid ${C.border}`,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {heading}
-                </th>
-              ))}
-              {tableName && <th style={{ padding: 12 }}>عملیات</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(row => (
-              <tr key={row.id}>
-                {fields.map(field => (
-                  <td
-                    key={field}
-                    style={{
-                      padding: 12,
-                      borderBottom: `1px solid ${C.border}`,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {field === 'price' || field === 'total'
-                      ? money(row[field])
-                      : field === 'created_at'
-                        ? dateText(row[field])
-                        : String(row[field] ?? '—')}
-                  </td>
-                ))}
-                {tableName && (
-                  <td style={{ padding: 10 }}>
-                    <button
-                      style={{ ...secondary, color: '#c0392b' }}
-                      onClick={() => deleteRecord(tableName, row)}
-                    >
-                      حذف
-                    </button>
-                  </td>
-                )}
-              </tr>
-            ))}
-            {!rows.length && (
-              <tr>
-                <td
-                  colSpan={headings.length + (tableName ? 1 : 0)}
-                  style={{ padding: 20, textAlign: 'center', color: C.muted }}
-                >
-                  اطلاعاتی برای نمایش وجود ندارد.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      <div
+        style={{
+          ...card,
+          marginBottom: 0,
+          minWidth: 0,
+        }}
+      >
+        <div style={{ color: C.muted, fontSize: 13 }}>
+          {title}
+        </div>
+        <div
+          style={{
+            fontSize: 24,
+            fontWeight: 800,
+            color: C.navy,
+            marginTop: 12,
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {value}
+        </div>
+        <div style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>
+          {description}
+        </div>
       </div>
     );
   }
+
+  function emptyState(messageText: string) {
+    return (
+      <div
+        style={{
+          textAlign: 'center',
+          padding: 35,
+          color: C.muted,
+          background: '#fafbfe',
+          borderRadius: 12,
+          border: `1px dashed ${C.border}`,
+        }}
+      >
+        {messageText}
+      </div>
+    );
+  }
+
+  function authScreen() {
+    const titles: Record<AuthMode, string> = {
+      login: 'ورود به حساب',
+      signup: 'ساخت حساب کاربری',
+      forgot: 'بازیابی رمز عبور',
+      recovery: 'تنظیم رمز عبور جدید',
+    };
+
+    return (
+      <div
+        dir="rtl"
+        style={{
+          minHeight: '100vh',
+          background: C.bg,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 18,
+          boxSizing: 'border-box',
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 440,
+            background: '#fff',
+            borderRadius: 22,
+            padding: 28,
+            boxSizing: 'border-box',
+            boxShadow: '0 15px 50px rgba(23,33,60,0.08)',
+            border: `1px solid ${C.border}`,
+          }}
+        >
+          <div style={{ textAlign: 'center', marginBottom: 28 }}>
+            <div
+              style={{
+                width: 58,
+                height: 58,
+                borderRadius: 17,
+                background: C.purple,
+                color: '#fff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 25,
+                fontWeight: 900,
+              }}
+            >
+              N
+            </div>
+
+            <h1
+              style={{
+                color: C.navy,
+                fontSize: 25,
+                margin: '14px 0 5px',
+                letterSpacing: 1,
+              }}
+            >
+              NOVA ELITE
+            </h1>
+
+            <div
+              style={{
+                color: C.muted,
+                fontSize: 10,
+                letterSpacing: 2,
+                fontWeight: 700,
+              }}
+            >
+              BUSINESS MANAGEMENT PLATFORM
+            </div>
+          </div>
+
+          <h2
+            style={{
+              fontSize: 20,
+              color: C.navy,
+              marginBottom: 18,
+            }}
+          >
+            {titles[authMode]}
+          </h2>
+
+          {noticeArea()}
+
+          <form onSubmit={handleAuth}>
+            {authMode === 'signup' && (
+              <Field
+                label="نام کسب‌وکار"
+                value={fullName}
+                onChange={setFullName}
+                placeholder="نام کسب‌وکار شما"
+              />
+            )}
+
+            {authMode !== 'recovery' && (
+              <Field
+                label="ایمیل"
+                value={email}
+                onChange={setEmail}
+                type="email"
+                placeholder="name@example.com"
               />
             )}
 
             {(authMode === 'login' || authMode === 'signup') && (
               <Field
                 label="رمز عبور"
-                type="password"
                 value={password}
                 onChange={setPassword}
+                type="password"
+                placeholder="رمز عبور"
               />
             )}
 
             {authMode === 'recovery' && (
               <Field
                 label="رمز عبور جدید"
-                type="password"
                 value={newPassword}
                 onChange={setNewPassword}
+                type="password"
+                placeholder="حداقل ۶ کاراکتر"
               />
             )}
 
             <button
               type="submit"
               disabled={busy}
-              style={{ ...primary, width: '100%', padding: 13 }}
+              style={{
+                ...primary,
+                width: '100%',
+                padding: 14,
+                opacity: busy ? 0.6 : 1,
+                marginTop: 5,
+              }}
             >
-              {busy ? 'لطفاً صبر کنید...' :
-                authMode === 'login' ? 'ورود' :
-                authMode === 'signup' ? 'ثبت‌نام' :
-                authMode === 'forgot' ? 'ارسال لینک بازیابی' :
-                'ذخیره رمز جدید'}
+              {busy ? 'لطفاً صبر کنید...' : titles[authMode]}
             </button>
           </form>
 
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-            marginTop: 20,
-            textAlign: 'center',
-            fontSize: 13,
-          }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 9,
+              marginTop: 20,
+            }}
+          >
             {authMode === 'login' && (
               <>
-                <button style={linkStyle} onClick={() => { clearNotice(); setAuthMode('signup'); }}>
-                  حساب ندارید؟ ثبت‌نام کنید
-                </button>
-                <button style={linkStyle} onClick={() => { clearNotice(); setAuthMode('forgot'); }}>
+                <button
+                  type="button"
+                  style={linkStyle}
+                  onClick={() => {
+                    clearNotice();
+                    setAuthMode('forgot');
+                  }}
+                >
                   رمز عبور را فراموش کرده‌اید؟
+                </button>
+
+                <button
+                  type="button"
+                  style={linkStyle}
+                  onClick={() => {
+                    clearNotice();
+                    setAuthMode('signup');
+                  }}
+                >
+                  ساخت حساب جدید
                 </button>
               </>
             )}
-            {authMode !== 'login' && (
-              <button style={linkStyle} onClick={() => { clearNotice(); setAuthMode('login'); }}>
+
+            {authMode !== 'login' && authMode !== 'recovery' && (
+              <button
+                type="button"
+                style={linkStyle}
+                onClick={() => {
+                  clearNotice();
+                  setAuthMode('login');
+                }}
+              >
+                بازگشت به صفحه ورود
+              </button>
+            )}
+
+            {authMode === 'recovery' && (
+              <button
+                type="button"
+                style={linkStyle}
+                onClick={() => {
+                  clearNotice();
+                  setAuthMode('login');
+                }}
+              >
                 بازگشت به ورود
               </button>
             )}
           </div>
-        </section>
-      </main>
+
+          <div
+            style={{
+              textAlign: 'center',
+              color: C.muted,
+              fontSize: 11,
+              marginTop: 25,
+            }}
+          >
+            NOVA BUSINESS ELITE
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (loading) {
+    return (
+      <div
+        dir="rtl"
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: C.bg,
+          color: C.navy,
+          fontWeight: 700,
+        }}
+      >
+        در حال بارگذاری NOVA BUSINESS ELITE...
+      </div>
     );
   }
 
-  const menu: { id: Page; label: string; icon: string }[] = [
+  if (!session) {
+    return authScreen();
+  }
+
+  if (!organization) {
+    return (
+      <div
+        dir="rtl"
+        style={{
+          minHeight: '100vh',
+          background: C.bg,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 18,
+        }}
+      >
+        <div style={{ ...card, width: '100%', maxWidth: 460 }}>
+          <h1 style={{ color: C.navy }}>NOVA BUSINESS ELITE</h1>
+          <p style={{ color: C.muted, lineHeight: 1.9 }}>
+            برای شروع مدیریت کسب‌وکار، فضای کاری خود را ایجاد کنید.
+          </p>
+
+          {noticeArea()}
+
+          <form onSubmit={createOrganization}>
+            <Field
+              label="نام کسب‌وکار"
+              value={businessName}
+              onChange={setBusinessName}
+              placeholder="مثلاً فروشگاه نووا"
+            />
+
+            <button
+              type="submit"
+              disabled={busy}
+              style={{ ...primary, width: '100%' }}
+            >
+              {busy ? 'در حال ایجاد...' : 'ایجاد فضای کسب‌وکار'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={logout}
+            style={{ ...linkStyle, marginTop: 15 }}
+          >
+            خروج از حساب
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const navigation: { id: Page; label: string; icon: string }[] = [
     { id: 'dashboard', label: 'داشبورد', icon: '⌂' },
     { id: 'customers', label: 'مشتریان', icon: '♙' },
-    { id: 'products', label: 'محصولات', icon: '▦' },
+    { id: 'products', label: 'محصولات', icon: '▣' },
     { id: 'orders', label: 'سفارش‌ها', icon: '▤' },
-    { id: 'financial', label: 'گزارش مالی', icon: '◫' },
+    { id: 'financial', label: 'گزارش مالی', icon: '◈' },
     { id: 'branches', label: 'شعبه‌ها', icon: '⌖' },
     { id: 'profile', label: 'پروفایل', icon: '◎' },
     { id: 'settings', label: 'تنظیمات', icon: '⚙' },
   ];
 
-  return (
-    <div style={{
-      minHeight: '100vh',
-      background: C.bg,
-      color: C.text,
-      direction: 'rtl',
-      fontFamily: 'Vazirmatn, Arial, sans-serif',
-    }}>
-      <header style={{
-        background: C.navy,
-        color: '#fff',
-        padding: '17px 22px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: 12,
-        flexWrap: 'wrap',
-      }}>
-        <div>
-          <div style={{ fontWeight: 900, fontSize: 21 }}>
-            NOVA BUSINESS ELITE
-          </div>
-          <div style={{ fontSize: 10, opacity: 0.7, letterSpacing: 2 }}>
-            BUSINESS MANAGEMENT PLATFORM
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 12 }}>{user?.email}</span>
-          <button style={secondary} onClick={logout}>خروج</button>
-        </div>
-      </header>
+  function sectionContent() {
+    if (page === 'dashboard') {
+      return (
+        <>
+          {pageTitle(
+            'داشبورد مدیریت',
+            'نمای کلی عملکرد کسب‌وکار شما'
+          )}
 
-      <div style={{
-        display: 'flex',
-        minHeight: 'calc(100vh - 75px)',
-        alignItems: 'stretch',
-      }}>
-        <aside style={{
-          width: 205,
-          minWidth: 150,
-          background: '#fff',
-          borderLeft: `1px solid ${C.border}`,
-          padding: 12,
-        }}>
-          <div style={{ fontWeight: 800, padding: '15px 10px', color: C.purple }}>
-            منوی اصلی
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))',
+              gap: 14,
+              marginBottom: 20,
+            }}
+          >
+            {statCard('مشتریان', customers.length, 'تعداد مشتریان ثبت‌شده')}
+            {statCard('محصولات', products.length, 'تعداد محصولات')}
+            {statCard('سفارش‌ها', orders.length, 'تمام سفارش‌های ثبت‌شده')}
+            {statCard('موجودی کالا', totalStock, 'مجموع موجودی محصولات')}
           </div>
-          {menu.map(item => (
-            <button
-              key={item.id}
-              onClick={() => { clearNotice(); setPage(item.id); }}
-              style={{
-                display: 'block',
-                width: '100%',
-                textAlign: 'right',
-                border: 0,
-                borderRadius: 9,
-                padding: '12px 10px',
-                marginBottom: 5,
-                cursor: 'pointer',
-                background: page === item.id ? '#f0edff' : 'transparent',
-                color: page === item.id ? C.purple : C.text,
-                fontWeight: page === item.id ? 800 : 500,
-              }}
-            >
-              <span style={{ marginLeft: 9 }}>{item.icon}</span>
-              {item.label}
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: 14,
+            }}
+          >
+            {statCard(
+              'مجموع فروش',
+              money(totalSales),
+              'بر اساس اطلاعات سفارش‌ها'
+            )}
+            {statCard(
+              'سفارش‌های در انتظار',
+              pendingOrders,
+              'سفارش‌های نیازمند بررسی'
+            )}
+          </div>
+
+          <div style={{ ...card, marginTop: 20 }}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>
+              فعالیت‌های اخیر
+            </h3>
+
+            {orders.length === 0 ? (
+              emptyState('هنوز سفارشی ثبت نشده است.')
+            ) : (
+              orders.slice(0, 5).map(order => (
+                <div
+                  key={order.id}
+                  style={{
+                    padding: '12px 0',
+                    borderBottom: `1px solid ${C.border}`,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <span>سفارش {String(order.id).slice(0, 8)}</span>
+                  <strong>
+                    {money(
+                      order.total_amount ??
+                      order.total ??
+                      order.amount
+                    )}
+                  </strong>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'customers') {
+      return (
+        <>
+          {pageTitle('مدیریت مشتریان', 'ثبت و مدیریت اطلاعات مشتریان')}
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              افزودن مشتری جدید
+            </h3>
+
+            <form onSubmit={addCustomer}>
+              <Field
+                label="نام مشتری"
+                value={customerName}
+                onChange={setCustomerName}
+                placeholder="نام و نام خانوادگی"
+              />
+
+              <Field
+                label="شماره تماس"
+                value={customerPhone}
+                onChange={setCustomerPhone}
+                placeholder="شماره تلفن"
+              />
+
+              <Field
+                label="ایمیل"
+                value={customerEmail}
+                onChange={setCustomerEmail}
+                type="email"
+                placeholder="ایمیل مشتری"
+              />
+
+              <button type="submit" disabled={busy} style={primary}>
+                افزودن مشتری
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              فهرست مشتریان
+            </h3>
+
+            <input
+              style={inputStyle}
+              value={searchText}
+              onChange={event => setSearchText(event.target.value)}
+              placeholder="جست‌وجو در نام، تلفن یا ایمیل..."
+            />
+
+            {filteredCustomers.length === 0 ? (
+              emptyState('مشتری‌ای برای نمایش وجود ندارد.')
+            ) : (
+              filteredCustomers.map(record => (
+                <div
+                  key={record.id}
+                  style={{
+                    borderBottom: `1px solid ${C.border}`,
+                    padding: '13px 0',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <strong>{record.name}</strong>
+                    <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
+                      {record.phone || 'بدون شماره'} · {record.email || 'بدون ایمیل'}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    style={secondary}
+                    onClick={() => deleteCustomer(record)}
+                  >
+                    حذف
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'products') {
+      return (
+        <>
+          {pageTitle('مدیریت محصولات', 'ثبت، مشاهده و مدیریت محصولات')}
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              افزودن محصول
+            </h3>
+
+            <form onSubmit={addProduct}>
+              <Field
+                label="نام محصول"
+                value={productName}
+                onChange={setProductName}
+                placeholder="نام محصول"
+              />
+
+              <Field
+                label="دسته‌بندی"
+                value={productCategory}
+                onChange={setProductCategory}
+                placeholder="دسته‌بندی محصول"
+              />
+
+              <Field
+                label="قیمت به تومان"
+                value={productPrice}
+                onChange={setProductPrice}
+                type="number"
+                placeholder="مثلاً 250000"
+              />
+
+              <Field
+                label="موجودی"
+                value={productStock}
+                onChange={setProductStock}
+                type="number"
+                placeholder="تعداد موجودی"
+              />
+
+              <button type="submit" disabled={busy} style={primary}>
+                ثبت محصول
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              فهرست محصولات
+            </h3>
+
+            {products.length === 0 ? (
+              emptyState('هنوز محصولی ثبت نشده است.')
+            ) : (
+              products.map(record => (
+                <div
+                  key={record.id}
+                  style={{
+                    borderBottom: `1px solid ${C.border}`,
+                    padding: '14px 0',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <strong>{record.name}</strong>
+                    <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
+                      {record.category || 'بدون دسته‌بندی'} · موجودی: {record.stock || 0}
+                    </div>
+                    <div style={{ color: C.green, fontWeight: 700, marginTop: 5 }}>
+                      {money(record.price)}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      style={secondary}
+                      onClick={() => toggleProduct(record)}
+                    >
+                      {record.is_published ? 'غیرفعال‌کردن' : 'فعال‌کردن'}
+                    </button>
+
+                    <button
+                      type="button"
+                      style={secondary}
+                      onClick={() => deleteProduct(record)}
+                    >
+                      حذف
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'orders') {
+      return (
+        <>
+          {pageTitle('مدیریت سفارش‌ها', 'مشاهده سفارش‌های ثبت‌شده')}
+
+          <div style={card}>
+            {orders.length === 0 ? (
+              emptyState('هنوز سفارشی ثبت نشده است.')
+            ) : (
+              orders.map(order => (
+                <div
+                  key={order.id}
+                  style={{
+                    padding: 14,
+                    borderBottom: `1px solid ${C.border}`,
+                  }}
+                >
+                  <strong>
+                    سفارش {String(order.id).slice(0, 8)}
+                  </strong>
+
+                  <div style={{ color: C.muted, fontSize: 13, marginTop: 7 }}>
+                    تاریخ: {dateText(order.created_at)}
+                  </div>
+
+                  <div style={{ marginTop: 7, color: C.green, fontWeight: 700 }}>
+                    {money(
+                      order.total_amount ??
+                      order.total ??
+                      order.amount
+                    )}
+                  </div>
+
+                  <div style={{ marginTop: 7, fontSize: 13 }}>
+                    وضعیت: {order.status || 'ثبت‌شده'}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'financial') {
+      return (
+        <>
+          {pageTitle('گزارش مالی', 'نمای کلی اطلاعات مالی سفارش‌ها')}
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+              gap: 14,
+            }}
+          >
+            {statCard('مجموع فروش', money(totalSales), 'مجموع مبلغ سفارش‌ها')}
+            {statCard('تعداد سفارش‌ها', orders.length, 'تمام سفارش‌ها')}
+            {statCard(
+              'میانگین سفارش',
+              money(orders.length ? totalSales / orders.length : 0),
+              'میانگین مبلغ هر سفارش'
+            )}
+          </div>
+
+          <div style={{ ...card, marginTop: 18 }}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>
+              جزئیات سفارش‌ها
+            </h3>
+
+            {orders.length === 0 ? (
+              emptyState('اطلاعات مالی برای نمایش وجود ندارد.')
+            ) : (
+              orders.map(order => (
+                <div
+                  key={order.id}
+                  style={{
+                    padding: 12,
+                    borderBottom: `1px solid ${C.border}`,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <span>{dateText(order.created_at)}</span>
+                  <strong>
+                    {money(
+                      order.total_amount ??
+                      order.total ??
+                      order.amount
+                    )}
+                  </strong>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'branches') {
+      return (
+        <>
+          {pageTitle('مدیریت شعبه‌ها', 'مدیریت شعب و واحدهای کسب‌وکار')}
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              افزودن شعبه
+            </h3>
+
+            <form onSubmit={addBranch}>
+              <Field
+                label="نام شعبه"
+                value={branchName}
+                onChange={setBranchName}
+                placeholder="نام شعبه جدید"
+              />
+
+              <button type="submit" disabled={busy} style={primary}>
+                افزودن شعبه
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              فهرست شعبه‌ها
+            </h3>
+
+            {branches.length === 0 ? (
+              emptyState('هنوز شعبه‌ای ثبت نشده است.')
+            ) : (
+              branches.map(branch => (
+                <div
+                  key={branch.id}
+                  style={{
+                    padding: 13,
+                    borderBottom: `1px solid ${C.border}`,
+                  }}
+                >
+                  <strong>{branch.name}</strong>
+                  <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
+                    کد شعبه: {branch.code || '—'}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'profile' || page === 'settings') {
+      return (
+        <>
+          {pageTitle(
+            page === 'profile' ? 'پروفایل کسب‌وکار' : 'تنظیمات',
+            'مدیریت اطلاعات حساب و کسب‌وکار'
+          )}
+
+          <div style={card}>
+            <form onSubmit={saveProfile}>
+              <Field
+                label="نام کسب‌وکار"
+                value={businessName}
+                onChange={setBusinessName}
+                placeholder="نام کسب‌وکار"
+              />
+
+              <Field
+                label="ایمیل حساب"
+                value={user?.email || ''}
+                onChange={() => {}}
+                placeholder=""
+              />
+
+              <button type="submit" disabled={busy} style={primary}>
+                ذخیره تغییرات
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>
+              اطلاعات فضای کاری
+            </h3>
+            <p>نام: {organization.name || '—'}</p>
+            <p>شناسه: {organization.id}</p>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>
+              حساب کاربری
+            </h3>
+            <p style={{ color: C.muted }}>{user?.email}</p>
+            <button type="button" onClick={logout} style={secondary}>
+              خروج از حساب
             </button>
-          ))}
+          </div>
+        </>
+      );
+    }
+
+    return emptyState('این بخش در دسترس نیست.');
+  }
+
+  return (
+    <div
+      dir="rtl"
+      style={{
+        minHeight: '100vh',
+        background: C.bg,
+        color: C.text,
+        fontFamily: 'Tahoma, Arial, sans-serif',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          minHeight: '100vh',
+          flexDirection: 'row',
+        }}
+      >
+        <aside
+          style={{
+            width: 235,
+            flexShrink: 0,
+            background: C.navy,
+            color: '#fff',
+            padding: 18,
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div
+            style={{
+              fontSize: 21,
+              fontWeight: 900,
+              letterSpacing: 1,
+              padding: '12px 8px',
+            }}
+          >
+            NOVA <span style={{ color: '#00d4aa' }}>ELITE</span>
+          </div>
+
+          <div
+            style={{
+              fontSize: 10,
+              color: '#b8bfd2',
+              padding: '0 8px 22px',
+              letterSpacing: 1,
+            }}
+          >
+            BUSINESS MANAGEMENT
+          </div>
+
+          <div
+            style={{
+              padding: 12,
+              background: 'rgba(255,255,255,0.08)',
+              borderRadius: 10,
+              marginBottom: 18,
+              fontSize: 13,
+            }}
+          >
+            {organization.name || 'کسب‌وکار من'}
+          </div>
+
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {navigation.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  clearNotice();
+                  setPage(item.id);
+                }}
+                style={{
+                  border: 0,
+                  borderRadius: 9,
+                  padding: '12px 10px',
+                  textAlign: 'right',
+                  cursor: 'pointer',
+                  background:
+                    page === item.id
+                      ? C.purple
+                      : 'transparent',
+                  color: '#fff',
+                  fontSize: 13,
+                  fontWeight: page === item.id ? 800 : 500,
+                }}
+              >
+                <span style={{ marginLeft: 10 }}>{item.icon}</span>
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div style={{ flex: 1 }} />
+
+          <button
+            type="button"
+            onClick={logout}
+            style={{
+              ...secondary,
+              background: 'rgba(255,255,255,0.08)',
+              color: '#fff',
+              borderColor: 'rgba(255,255,255,0.15)',
+              marginTop: 20,
+            }}
+          >
+            خروج از حساب
+          </button>
         </aside>
 
-        <main style={{
-          flex: 1,
-          minWidth: 0,
-          padding: 20,
-          maxWidth: 1450,
-          margin: '0 auto',
-        }}>
-                ...card,
-                background: `linear-gradient(110deg, ${C.navy}, #39336a)`,
-                color: '#fff',
-                padding: 26,
-              }}>
-                <h2 style={{ marginTop: 0 }}>به NOVA BUSINESS ELITE خوش آمدید</h2>
-                <p style={{ opacity: 0.8, fontSize: 13 }}>
-                  فضای یکپارچه مدیریت مشتریان، محصولات و سفارش‌های شما.
-                </p>
-                <strong>{organization.name}</strong>
-              </section>
-
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))',
-                gap: 14,
-              }}>
-                {stat('مشتریان', String(customers.length), 'مشتریان ثبت‌شده')}
-                {stat('محصولات', String(products.length), 'محصولات کسب‌وکار')}
-                {stat('موجودی کل', String(totalStock), 'تعداد کالاهای موجود')}
-                {stat('سفارش‌ها', String(orders.length), 'تمام سفارش‌ها')}
-                {stat('در انتظار بررسی', String(pendingOrders), 'سفارش‌های باز')}
-                {stat('مجموع فروش', money(totalSales), 'بر اساس سفارش‌ها')}
+        <main
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: 24,
+            boxSizing: 'border-box',
+          }}
+        >
+          <header
+            style={{
+              background: '#fff',
+              border: `1px solid ${C.border}`,
+              borderRadius: 14,
+              padding: '14px 18px',
+              marginBottom: 22,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <strong style={{ color: C.navy }}>
+                خوش آمدید به NOVA BUSINESS ELITE
+              </strong>
+              <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
+                {user?.email}
               </div>
-            </>
-          )}
+            </div>
 
-          {page === 'customers' && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>مدیریت مشتریان</h2>
-              <form onSubmit={addCustomer}>
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))',
-                  gap: 12,
-                }}>
-                  <Field label="نام مشتری" value={customerName} onChange={setCustomerName} />
-                  <Field label="شماره تماس" value={customerPhone} onChange={setCustomerPhone} />
-                  <Field label="ایمیل" type="email" value={customerEmail} onChange={setCustomerEmail} />
-                </div>
-                <button style={primary} disabled={busy || !organization}>
-                  افزودن مشتری
-                </button>
-              </form>
-              {dataTable(['نام مشتری', 'شماره تماس', 'ایمیل'], customers, ['name', 'phone', 'email'], 'customers')}
-            </section>
-          )}
+            <button
+              type="button"
+              onClick={() => user?.id && loadData(user.id)}
+              disabled={busy}
+              style={secondary}
+            >
+              {busy ? 'در حال بروزرسانی...' : 'بروزرسانی اطلاعات'}
+            </button>
+          </header>
 
-          {page === 'products' && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>مدیریت محصولات</h2>
-              <form onSubmit={addProduct}>
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))',
-                  gap: 12,
-                }}>
-                  <Field label="نام محصول" value={productName} onChange={setProductName} />
-                  <Field label="دسته‌بندی" value={productCategory} onChange={setProductCategory} />
-                  <Field label="قیمت به تومان" type="number" value={productPrice} onChange={setProductPrice} />
-                  <Field label="موجودی" type="number" value={productStock} onChange={setProductStock} />
-                </div>
-                <button style={primary} disabled={busy || !organization}>
-                  ثبت محصول
-                </button>
-              </form>
+          {noticeArea()}
 
-              <div style={{ overflowX: 'auto', marginTop: 20 }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 650 }}>
-                  <thead>
-                    <tr>
-                      {['نام', 'دسته‌بندی', 'قیمت', 'موجودی', 'وضعیت', 'عملیات'].map(title => (
-                        <th key={title} style={{ textAlign: 'right', padding: 12, background: '#f7f7fb' }}>
-                          {title}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.map(product => (
-                      <tr key={product.id}>
-                        <td style={{ padding: 11 }}>{product.name}</td>
-                        <td style={{ padding: 11 }}>{product.category || 'عمومی'}</td>
-                        <td style={{ padding: 11 }}>{money(product.price)}</td>
-                        <td style={{ padding: 11 }}>{product.stock}</td>
-                        <td style={{ padding: 11 }}>
-                          {product.is_published ? 'منتشرشده' : 'پیش‌نویس'}
-                        </td>
-                        <td style={{ padding: 11, whiteSpace: 'nowrap' }}>
-                          <button style={secondary} onClick={() => toggleProduct(product)}>
-                            {product.is_published ? 'لغو انتشار' : 'انتشار'}
-                          </button>
-                          <button
-                            style={{ ...secondary, color: '#c0392b', marginRight: 5 }}
-                            onClick={() => deleteRecord('products', product)}
-                          >
-                            حذف
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {!products.length && (
-                      <tr>
-                        <td colSpan={6} style={{ padding: 20, textAlign: 'center' }}>
-                          هنوز محصولی ثبت نشده است.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
+          {sectionContent()}
 
-          {page === 'orders' && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>مدیریت سفارش‌ها</h2>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 650 }}>
-                  <thead>
-                    <tr>
-                      {['شناسه', 'مبلغ', 'تاریخ', 'وضعیت', 'تغییر وضعیت'].map(title => (
-                        <th key={title} style={{ textAlign: 'right', padding: 12, background: '#f7f7fb' }}>
-                          {title}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {orders.map(order => (
-                      <tr key={order.id}>
-                        <td style={{ padding: 11 }}>{String(order.id).slice(0, 8)}</td>
-                        <td style={{ padding: 11 }}>{money(order.total)}</td>
-                        <td style={{ padding: 11 }}>{dateText(order.created_at)}</td>
-                        <td style={{ padding: 11 }}>{order.status || 'pending'}</td>
-                        <td style={{ padding: 11 }}>
-                          <select
-                            style={{ ...inputStyle, minWidth: 140, margin: 0 }}
-                            value={order.status || 'pending'}
-                            onChange={event => updateOrderStatus(order, event.target.value)}
-                          >
-                            <option value="pending">در انتظار</option>
-                            <option value="processing">در حال پردازش</option>
-                            <option value="shipped">ارسال‌شده</option>
-                            <option value="completed">تکمیل‌شده</option>
-                            <option value="cancelled">لغوشده</option>
-                          </select>
-                        </td>
-                      </tr>
-                    ))}
-                    {!orders.length && (
-                      <tr>
-                        <td colSpan={5} style={{ padding: 20, textAlign: 'center' }}>
-                          سفارشی ثبت نشده است.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
-
-          {page === 'financial' && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>گزارش مالی</h2>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))',
-                gap: 14,
-              }}>
-                {stat('مجموع سفارش‌ها', money(totalSales), 'مجموع مبلغ سفارش‌های ثبت‌شده')}
-                {stat('تعداد سفارش‌ها', String(orders.length), 'تمام وضعیت‌ها')}
-                {stat('میانگین سفارش', money(orders.length ? totalSales / orders.length : 0), 'میانگین مبلغ سفارش')}
-                {stat('سفارش تکمیل‌شده', String(orders.filter(o => o.status === 'completed').length), 'سفارش‌های تکمیل‌شده')}
-              </div>
-              <p style={{ color: C.muted, fontSize: 12, marginTop: 18 }}>
-                این گزارش بر اساس اطلاعات جدول سفارش‌ها محاسبه می‌شود.
-              </p>
-            </section>
-          )}
-
-          {page === 'branches' && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>مدیریت شعبه‌ها</h2>
-              <form onSubmit={addBranch}>
-                <Field label="نام شعبه جدید" value={branchName} onChange={setBranchName} />
-                <button style={primary} disabled={busy || !organization}>
-                  افزودن شعبه
-                </button>
-              </form>
-              {dataTable(['نام شعبه', 'کد شعبه', 'وضعیت'], branches, ['name', 'code', 'is_active'], 'nova_branches')}
-            </section>
-          )}
-
-          {page === 'profile' && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>پروفایل کسب‌وکار</h2>
-              <form onSubmit={saveProfile}>
-                <Field
-                  label="نام کسب‌وکار"
-                  value={businessName}
-                  onChange={setBusinessName}
-                />
-                <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
-                  ایمیل حساب
-                  <input style={inputStyle} value={user?.email || ''} readOnly />
-                </label>
-                <button style={primary} disabled={busy}>
-                  ذخیره تغییرات
-                </button>
-              </form>
-              <p style={{ color: C.muted, fontSize: 12 }}>
-                نوع حساب: {profile.account_type || 'seller'}
-              </p>
-            </section>
-          )}
-
-          {page === 'settings' && (
-            <section style={card}>
-              <h2 style={{ marginTop: 0 }}>تنظیمات حساب</h2>
-              <p>ایمیل: {user?.email}</p>
-              <p>نام کسب‌وکار: {organization?.name || 'هنوز ایجاد نشده'}</p>
-              <button style={secondary} onClick={() => loadData(user.id)}>
-                همگام‌سازی اطلاعات
-              </button>
-              <button
-                style={{ ...secondary, color: '#c0392b', marginRight: 8 }}
-                onClick={logout}
-              >
-                خروج از حساب
-              </button>
-            </section>
-          )}
-
-          <footer style={{
-            textAlign: 'center',
-            color: C.muted,
-            fontSize: 11,
-            padding: 25,
-          }}>
+          <footer
+            style={{
+              textAlign: 'center',
+              color: C.muted,
+              fontSize: 11,
+              padding: '25px 0 10px',
+            }}
+          >
             NOVA BUSINESS ELITE · Business Management Platform
           </footer>
         </main>
