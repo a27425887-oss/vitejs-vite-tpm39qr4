@@ -224,7 +224,6 @@ function App() {
 
           supabase.from('products')
             .select('*')
-}
             .eq('organization_id', org.id)
             .order('created_at', { ascending: false }),
 
