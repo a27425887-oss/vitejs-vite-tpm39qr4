@@ -544,7 +544,11 @@ function App() {
   }
 
   async function deleteCustomer(record: Row) {
-    if (!user?.id || !window.confirm('این مشتری حذف شود؟')) return;
+    if (!user?.id || !window.confirm('این مشتری حذف شود؟')) return; 
+ if (!organization) {
+    showError('سازمان یافت نشد');
+    return;
+  }
 
     setBusy(true);
     clearNotice();
