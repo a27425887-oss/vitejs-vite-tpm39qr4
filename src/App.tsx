@@ -1298,22 +1298,3 @@ function App() {
 }
 
 export default App;
-  textButton: {
-    display: 'block',
-    margin: '15px auto 0',
-    padding: 10,
-    color: '#bbaaff',
-    background: 'transparent',
-    border: 0,
-    cursor: 'pointer'
-  },
-  logout: {
-    display: 'block',
-    marginTop: 12,
-    padding: 9,
-    border: '1px solid #4a5269',
-    borderRadius: 8,
-    background: 'transparent',
-    color: '#c4cce0',
-    cursor: 'pointer'
-  }
