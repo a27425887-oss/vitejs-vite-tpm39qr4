@@ -515,7 +515,55 @@ const [orderStatus, setOrderStatus] = useState('pending');
       setBusy(false);
     }
   }
+async function addOrder(event: FormEvent) {
+  event.preventDefault();
 
+  if (!user?.id || !organization?.id) {
+    showError('اطلاعات حساب یا کسب‌وکار پیدا نشد.');
+    return;
+  }
+
+  if (!orderCustomerId) {
+    showError('لطفاً مشتری را انتخاب کنید.');
+    return;
+  }
+
+  const amount = Number(orderTotal);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showError('مبلغ سفارش را درست وارد کنید.');
+    return;
+  }
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error: insertError } = await supabase
+      .from('orders')
+      .insert({
+        user_id: user.id,
+        organization_id: organization.id,
+        customer_id: orderCustomerId,
+        total: amount,
+        total_amount: amount,
+        status: orderStatus,
+      });
+
+    if (insertError) throw insertError;
+
+    setOrderCustomerId('');
+    setOrderTotal('');
+    setOrderStatus('pending');
+    setMessage('سفارش با موفقیت ثبت شد.');
+
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
   async function addBranch(event: FormEvent) {
     event.preventDefault();
 
