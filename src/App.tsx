@@ -123,7 +123,7 @@ function App() {
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [fullName, setFullName] = useState('');
-
+const [accountType, setAccountType] = useState<'seller' | 'buyer'>('seller');
 
 const [page, setPage] = useState<Page>('dashboard');
 const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
