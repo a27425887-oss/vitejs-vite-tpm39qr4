@@ -1712,7 +1712,8 @@ className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
                 type="button"
                 onClick={() => {
                   clearNotice();
-                  setPage(item.id);
+                  setPage(item.id);  
+                  setIsMobileMenuOpen(false);
                 }}
                 style={{
                   border: 0,
