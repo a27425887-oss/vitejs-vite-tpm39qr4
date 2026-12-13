@@ -1132,7 +1132,22 @@ function noticeArea() {
 
   if (!session) {
     return authScreen();
-  }
+  }if (user?.user_metadata?.account_type === 'buyer') {
+  return (
+    <div dir="rtl" style={{ minHeight: '100vh', background: C.bg, padding: 20 }}>
+      <div style={{ ...card, maxWidth: 700, margin: '30px auto' }}>
+        <h1 style={{ color: C.navy }}>NOVA SHOP</h1>
+        <h2>حساب خریدار</h2>
+        <p>به فروشگاه NOVA خوش آمدید.</p>
+        <p>ایمیل: {user.email}</p>
+        <p>فروشگاه و سفارش‌های شما در این بخش قرار می‌گیرند.</p>
+        <button style={primary} onClick={logout}>
+          خروج از حساب
+        </button>
+      </div>
+    </div>
+  );
+}
 
   if (!organization) {
     return (
