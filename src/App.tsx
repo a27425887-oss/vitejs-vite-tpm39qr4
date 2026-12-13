@@ -1776,7 +1776,15 @@ className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
               flexWrap: 'wrap',
             }}
           >
-            <div>
+            <div> 
+            <button
+             type="button"
+            className="nova-menu-toggle"
+             aria-label="باز کردن منو"
+           onClick={() => setIsMobileMenuOpen(open => !      open)}
+>
+  ☰
+</button>
               <strong style={{ color: C.navy }}>
                 خوش آمدید به NOVA BUSINESS ELITE
               </strong>
