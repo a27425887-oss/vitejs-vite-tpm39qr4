@@ -1754,6 +1754,7 @@ className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
         </aside>
 
         <main
+        className="nova-main"
           style={{
             flex: 1,
             minWidth: 0,
