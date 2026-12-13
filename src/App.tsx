@@ -149,6 +149,9 @@ const [error, setError] = useState('');
   const [productPrice, setProductPrice] = useState('');
   const [productStock, setProductStock] = useState('');
 
+const [orderCustomerId, setOrderCustomerId] = useState('');
+const [orderTotal, setOrderTotal] = useState('');
+const [orderStatus, setOrderStatus] = useState('pending');
   const [branchName, setBranchName] = useState('');
   const [searchText, setSearchText] = useState('');
 
