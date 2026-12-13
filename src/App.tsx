@@ -1535,6 +1535,15 @@ function noticeArea() {
 
                   <div style={{ marginTop: 7, fontSize: 13 }}>
                     وضعیت: {order.status || 'ثبت‌شده'}
+<div style={{ marginTop: 12 }}>
+  <button
+    type="button"
+    style={secondary}
+    onClick={() => deleteOrder(order)}
+  >
+    حذف سفارش
+  </button>
+</div>
                   </div>
                 </div>
               ))
