@@ -1659,6 +1659,7 @@ const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
         }}
       >
         <aside
+className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
           style={{
             width: 235,
             flexShrink: 0,
