@@ -124,9 +124,11 @@ function App() {
   const [newPassword, setNewPassword] = useState('');
   const [fullName, setFullName] = useState('');
 
-  const [page, setPage] = useState<Page>('dashboard');
+
+const [page, setPage] = useState<Page>('dashboard');
 const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [error, setError] = useState('');
+const [error, setError] = useState('');
+
   const [message, setMessage] = useState('');
 
   const [organization, setOrganization] = useState<Row | null>(null);
