@@ -966,6 +966,21 @@ function noticeArea() {
           {noticeArea()}
 
           <form onSubmit={handleAuth}>
+{authMode === 'signup' && (
+  <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+    نوع حساب
+    <select
+      style={inputStyle}
+      value={accountType}
+      onChange={event =>
+        setAccountType(event.target.value as 'seller' | 'buyer')
+      }
+    >
+      <option value="seller">حساب فروشنده</option>
+      <option value="buyer">حساب خریدار</option>
+    </select>
+  </label>
+)}
             {authMode === 'signup' && (
               <Field
                 label="نام کسب‌وکار"
