@@ -125,6 +125,7 @@ function App() {
   const [fullName, setFullName] = useState('');
 
   const [page, setPage] = useState<Page>('dashboard');
+const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
