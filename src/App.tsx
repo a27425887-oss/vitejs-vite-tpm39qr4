@@ -331,7 +331,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
           options: {
             data: {
               full_name: fullName.trim(),
-              account_type: 'seller',
+              account_type: accountType,
             },
           },
         });
@@ -343,7 +343,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
             .from('profiles')
             .upsert({
               id: data.user.id,
-              account_type: 'seller',
+              account_type: accountType,
               business_name: fullName.trim() || 'کسب‌وکار جدید',
             });
 
