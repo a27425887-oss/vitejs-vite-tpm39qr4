@@ -770,3 +770,50 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+/* NOVA MOBILE MENU FIX */
+
+.nova-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #7656e8;
+  color: #ffffff;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .nova-menu-toggle {
+    display: inline-flex !important;
+  }
+
+  .nova-sidebar {
+    display: none !important;
+    position: fixed !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    width: min(82vw, 290px) !important;
+    height: 100vh;
+    overflow-y: auto;
+    transform: translateX(110%);
+    transition: transform 0.25s ease;
+  }
+
+  .nova-sidebar.nova-sidebar-open {
+    display: flex !important;
+    transform: translateX(0);
+  }
+
+  .nova-main {
+    width: 100%;
+    padding: 14px !important;
+  }
+}
