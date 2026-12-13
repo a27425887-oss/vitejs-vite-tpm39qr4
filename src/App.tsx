@@ -652,7 +652,31 @@ async function addOrder(event: FormEvent) {
       setBusy(false);
     }
   }
+async function deleteOrder(record: Row) {
+  if (!user?.id || !organization?.id) return;
 
+  if (!window.confirm('این سفارش حذف شود؟')) return;
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error } = await supabase
+      .from('orders')
+      .delete()
+      .eq('id', record.id)
+      .eq('organization_id', organization.id);
+
+    if (error) throw error;
+
+    setMessage('سفارش حذف شد.');
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
 
