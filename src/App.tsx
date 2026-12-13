@@ -1430,7 +1430,57 @@ function noticeArea() {
       return (
         <>
           {pageTitle('مدیریت سفارش‌ها', 'مشاهده سفارش‌های ثبت‌شده')}
+<div style={card}>
+  <h3 style={{ marginTop: 0, color: C.navy }}>افزودن سفارش جدید</h3>
 
+  <form onSubmit={addOrder}>
+    <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+      انتخاب مشتری
+      <select
+        style={inputStyle}
+        value={orderCustomerId}
+        onChange={event => setOrderCustomerId(event.target.value)}
+      >
+        <option value="">یک مشتری انتخاب کنید</option>
+        {customers.map(customer => (
+          <option key={customer.id} value={customer.id}>
+            {customer.name}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <Field
+      label="مبلغ سفارش به تومان"
+      value={orderTotal}
+      onChange={setOrderTotal}
+      type="number"
+      placeholder="مثلاً 250000"
+    />
+
+    <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+      وضعیت سفارش
+      <select
+        style={inputStyle}
+        value={orderStatus}
+        onChange={event => setOrderStatus(event.target.value)}
+      >
+        <option value="pending">در انتظار</option>
+        <option value="paid">پرداخت‌شده</option>
+        <option value="completed">تکمیل‌شده</option>
+        <option value="cancelled">لغوشده</option>
+      </select>
+    </label>
+
+    <button type="submit" disabled={busy || customers.length === 0} style={primary}>
+      ثبت سفارش
+    </button>
+
+    {customers.length === 0 && (
+      <p>برای ثبت سفارش، ابتدا یک مشتری اضافه کنید.</p>
+    )}
+  </form>
+</div>
           <div style={card}>
             {orders.length === 0 ? (
               emptyState('هنوز سفارشی ثبت نشده است.')
