@@ -705,16 +705,78 @@ const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     return (
       <>
         {error && (
-          <div
-            style={{
-              background: '#fff0f0',
-              color: '#b42318',
-              padding: 13,
-              borderRadius: 10,
-              marginBottom: 16,
-              border: '1px solid #ffd4d4',
-            }}
-          >
+          <style>{`
+  .nova-menu-toggle,
+  .nova-sidebar-overlay {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .nova-app-layout {
+      display: block !important;
+    }
+
+    .nova-sidebar {
+      display: none !important;
+    }
+
+    .nova-sidebar.nova-sidebar-open {
+      display: flex !important;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(82vw, 300px) !important;
+      overflow-y: auto;
+      z-index: 1001;
+      box-shadow: -8px 0 28px rgba(0,0,0,.22);
+    }
+
+    .nova-sidebar-overlay {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      border: 0;
+      background: rgba(10,15,30,.48);
+    }
+
+    .nova-main {
+      width: 100%;
+      padding: 14px !important;
+    }
+
+    .nova-menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 13px;
+      background: #7656e8;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+  }
+`}</style>
+
+<div
+  className="nova-app-layout"
+  style={{
+    display: 'flex',
+    minHeight: '100vh',
+    flexDirection: 'row',
+  }}
+>
+  {isMobileMenuOpen && (
+    <button
+      type="button"
+      className="nova-sidebar-overlay"
+      aria-label="بستن منو"
+      onClick={() => setIsMobileMenuOpen(false)}
+    />
+  )}
             {error}
           </div>
         )}
