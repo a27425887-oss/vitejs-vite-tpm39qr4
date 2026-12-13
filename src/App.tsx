@@ -705,7 +705,7 @@ const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     return (
       <>
         {error && (
-          <style>{`
+           <div>
   .nova-menu-toggle,
   .nova-sidebar-overlay {
     display: none;
