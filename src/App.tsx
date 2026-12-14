@@ -1382,7 +1382,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
                   style={{
                     padding: '12px 0',
                     borderBottom: `1px solid ${C.border}`,
-                    display: buyerMenuOpen ? 'flex' :          'none',
+                    display: 'flex',
                     justifyContent: 'space-between',
                     gap: 10,
                     flexWrap: 'wrap',
