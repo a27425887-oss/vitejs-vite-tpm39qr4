@@ -1231,11 +1231,6 @@ if (user?.user_metadata?.account_type === 'buyer') {
             <p style={{ color: C.muted }}>به NOVA SHOP خوش آمدید</p>
           </div>
           <span style={{ fontSize: 13 }}>{user.email}</span><button
-  onClick={() => setBuyerMenuOpen(!buyerMenuOpen)}
-  style={primary}
->
-  {buyerMenuOpen ? 'بستن منو ☰' : 'باز کردن منو ☰'}
-</button><button
   type="button"
   className="nova-menu-toggle"
   onClick={() => setIsMobileMenuOpen(open => !open)}
