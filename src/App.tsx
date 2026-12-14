@@ -1236,6 +1236,12 @@ if (user?.user_metadata?.account_type === 'buyer') {
   style={primary}
 >
   {buyerMenuOpen ? 'بستن منو ☰' : 'باز کردن منو ☰'}
+</button><button
+  type="button"
+  className="nova-menu-toggle"
+  onClick={() => setIsMobileMenuOpen(open => !open)}
+>
+  ☰
 </button>
         </div>
 
