@@ -1134,47 +1134,129 @@ function noticeArea() {
     return authScreen();
   }
 if (user?.user_metadata?.account_type === 'buyer') {
-  const buyerTabs = ['خانه', 'فروشگاه', 'سبد خرید', 'سفارش‌های من', 'پروفایل'];
+  const buyerTabs = [
+    { id: 'خانه', icon: '⌂' },
+    { id: 'فروشگاه', icon: '▣' },
+    { id: 'سبد خرید', icon: '🛒' },
+    { id: 'سفارش‌های من', icon: '▤' },
+    { id: 'پروفایل', icon: '◎' },
+    { id: 'تنظیمات', icon: '⚙' },
+  ];
 
   return (
-    <div dir="rtl" style={{ minHeight: '100vh', background: C.bg, padding: 18 }}>
-      <div style={{ maxWidth: 850, margin: 'auto' }}>
-        <div style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <h1 style={{ color: C.navy, margin: 0 }}>NOVA SHOP</h1>
-            <p style={{ color: C.muted }}>فروشگاه آنلاین شما</p>
-          </div>
-          <button style={primary} onClick={logout}>خروج</button>
+    <div dir="rtl" style={{
+      minHeight: '100vh',
+      background: C.bg,
+      color: C.text,
+      fontFamily: 'Tahoma, Arial, sans-serif',
+      display: 'flex',
+      flexDirection: 'row-reverse',
+    }}>
+      <aside style={{
+        width: 225,
+        flexShrink: 0,
+        background: C.navy,
+        color: '#fff',
+        padding: 18,
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100vh',
+      }}>
+        <h2 style={{ padding: '10px 8px' }}>
+          NOVA <span style={{ color: '#00d4aa' }}>SHOP</span>
+        </h2>
+        <p style={{ color: '#b8bfd2', fontSize: 11 }}>
+          CUSTOMER PANEL
+        </p>
+        <div style={{
+          padding: 12,
+          background: 'rgba(255,255,255,0.08)',
+          borderRadius: 10,
+          margin: '15px 0',
+          fontSize: 13,
+        }}>
+          حساب خریدار
         </div>
 
-        <div style={{ ...card, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {buyerTabs.map(tab => (
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+          {buyerTabs.map(item => (
             <button
-              key={tab}
-              onClick={() => setBuyerTab(tab)}
+              key={item.id}
+              onClick={() => setBuyerTab(item.id)}
               style={{
-                ... (buyerTab === tab ? primary : secondary),
-                padding: '12px 15px'
+                border: 0,
+                borderRadius: 9,
+                padding: 13,
+                textAlign: 'right',
+                cursor: 'pointer',
+                background: buyerTab === item.id ? C.purple : 'transparent',
+                color: '#fff',
+                fontSize: 14,
+                fontWeight: 700,
               }}
             >
-              {tab}
+              <span style={{ marginLeft: 10 }}>{item.icon}</span>
+              {item.id}
             </button>
           ))}
+        </nav>
+
+        <button
+          onClick={logout}
+          style={{ ...primary, marginTop: 'auto' }}
+        >
+          خروج از حساب
+        </button>
+      </aside>
+
+      <main style={{
+        flex: 1,
+        minWidth: 0,
+        padding: 22,
+        boxSizing: 'border-box',
+      }}>
+        <div style={{
+          ...card,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+        }}>
+          <div>
+            <h2 style={{ color: C.navy }}>پنل خریدار</h2>
+            <p style={{ color: C.muted }}>به NOVA SHOP خوش آمدید</p>
+          </div>
+          <span style={{ fontSize: 13 }}>{user.email}</span>
         </div>
 
-        <div style={{ ...card, minHeight: 220 }}>
+        <div style={{ ...card, minHeight: 300 }}>
           <h2 style={{ color: C.navy }}>{buyerTab}</h2>
 
-          {buyerTab === 'خانه' && <p>به فروشگاه NOVA خوش آمدید.</p>}
-          {buyerTab === 'فروشگاه' && <p>محصولات فروشگاه در این بخش نمایش داده می‌شوند.</p>}
-          {buyerTab === 'سبد خرید' && <p>سبد خرید شما فعلاً خالی است.</p>}
-          {buyerTab === 'سفارش‌های من' && <p>هنوز سفارشی ثبت نکرده‌اید.</p>}
-          {buyerTab === 'پروفایل' && <p>ایمیل حساب شما: {user.email}</p>}
+          {buyerTab === 'خانه' && (
+            <p>خوش آمدید! از منوی کناری فروشگاه و سفارش‌هایتان را مدیریت کنید.</p>
+          )}
+          {buyerTab === 'فروشگاه' && (
+            <p>محصولات فروشگاه در این قسمت نمایش داده خواهند شد.</p>
+          )}
+          {buyerTab === 'سبد خرید' && (
+            <p>سبد خرید شما فعلاً خالی است.</p>
+          )}
+          {buyerTab === 'سفارش‌های من' && (
+            <p>سفارش‌های شما در این قسمت نمایش داده خواهند شد.</p>
+          )}
+          {buyerTab === 'پروفایل' && (
+            <p>ایمیل حساب: {user.email}</p>
+          )}
+          {buyerTab === 'تنظیمات' && (
+            <p>تنظیمات حساب خریدار</p>
+          )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
+
 
 
   if (!organization) {
