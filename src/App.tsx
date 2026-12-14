@@ -1153,7 +1153,10 @@ if (user?.user_metadata?.account_type === 'buyer') {
       display: 'flex',
       flexDirection: 'row-reverse',
     }}>
-      <aside style={{
+      <aside
+  className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
+  style={{
+    width: 225,{{
         width: 225,
         flexShrink: 0,
         background: C.navy,
