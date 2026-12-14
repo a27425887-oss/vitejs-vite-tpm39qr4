@@ -1132,22 +1132,50 @@ function noticeArea() {
 
   if (!session) {
     return authScreen();
-  }if (user?.user_metadata?.account_type === 'buyer') {
+  }
+if (user?.user_metadata?.account_type === 'buyer') {
+  const buyerTabs = ['خانه', 'فروشگاه', 'سبد خرید', 'سفارش‌های من', 'پروفایل'];
+
   return (
-    <div dir="rtl" style={{ minHeight: '100vh', background: C.bg, padding: 20 }}>
-      <div style={{ ...card, maxWidth: 700, margin: '30px auto' }}>
-        <h1 style={{ color: C.navy }}>NOVA SHOP</h1>
-        <h2>حساب خریدار</h2>
-        <p>به فروشگاه NOVA خوش آمدید.</p>
-        <p>ایمیل: {user.email}</p>
-        <p>فروشگاه و سفارش‌های شما در این بخش قرار می‌گیرند.</p>
-        <button style={primary} onClick={logout}>
-          خروج از حساب
-        </button>
+    <div dir="rtl" style={{ minHeight: '100vh', background: C.bg, padding: 18 }}>
+      <div style={{ maxWidth: 850, margin: 'auto' }}>
+        <div style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1 style={{ color: C.navy, margin: 0 }}>NOVA SHOP</h1>
+            <p style={{ color: C.muted }}>فروشگاه آنلاین شما</p>
+          </div>
+          <button style={primary} onClick={logout}>خروج</button>
+        </div>
+
+        <div style={{ ...card, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {buyerTabs.map(tab => (
+            <button
+              key={tab}
+              onClick={() => setBuyerTab(tab)}
+              style={{
+                ... (buyerTab === tab ? primary : secondary),
+                padding: '12px 15px'
+              }}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ ...card, minHeight: 220 }}>
+          <h2 style={{ color: C.navy }}>{buyerTab}</h2>
+
+          {buyerTab === 'خانه' && <p>به فروشگاه NOVA خوش آمدید.</p>}
+          {buyerTab === 'فروشگاه' && <p>محصولات فروشگاه در این بخش نمایش داده می‌شوند.</p>}
+          {buyerTab === 'سبد خرید' && <p>سبد خرید شما فعلاً خالی است.</p>}
+          {buyerTab === 'سفارش‌های من' && <p>هنوز سفارشی ثبت نکرده‌اید.</p>}
+          {buyerTab === 'پروفایل' && <p>ایمیل حساب شما: {user.email}</p>}
+        </div>
       </div>
     </div>
   );
 }
+
 
   if (!organization) {
     return (
