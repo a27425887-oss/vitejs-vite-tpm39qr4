@@ -124,7 +124,7 @@ function App() {
   const [newPassword, setNewPassword] = useState('');
   const [fullName, setFullName] = useState('');
 const [accountType, setAccountType] = useState<'seller' | 'buyer'>('seller');
-
+const [buyerTab, setBuyerTab] = useState('خانه');
 const [page, setPage] = useState<Page>('dashboard');
 const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 const [error, setError] = useState('');
