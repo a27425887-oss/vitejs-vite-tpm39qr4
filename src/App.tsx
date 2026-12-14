@@ -1228,7 +1228,12 @@ if (user?.user_metadata?.account_type === 'buyer') {
             <h2 style={{ color: C.navy }}>پنل خریدار</h2>
             <p style={{ color: C.muted }}>به NOVA SHOP خوش آمدید</p>
           </div>
-          <span style={{ fontSize: 13 }}>{user.email}</span>
+          <span style={{ fontSize: 13 }}>{user.email}</span><button
+  onClick={() => setBuyerMenuOpen(!buyerMenuOpen)}
+  style={primary}
+>
+  {buyerMenuOpen ? 'بستن منو ☰' : 'باز کردن منو ☰'}
+</button>
         </div>
 
         <div style={{ ...card, minHeight: 300 }}>
