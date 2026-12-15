@@ -376,6 +376,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
         await supabase.auth.signOut();
         window.history.replaceState(null, '', window.location.pathname);
         setAuthMode('login');
+          setShowHome(true);
         setPassword('');
         setNewPassword('');
         setMessage('رمز عبور تغییر کرد. اکنون وارد شوید.');
