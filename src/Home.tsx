@@ -175,28 +175,44 @@ const [selectedCategory, setSelectedCategory] = useState('همه');
         </section>
 
         <section id="products" className="nova-wrap nova-section">
-          <div className="nova-section-head">
-            <div>
-              <h2>محصولات منتخب</h2>
-              <div className="nova-muted">نمونه‌ای از محصولات قابل نمایش در بازار NOVA</div>
-            </div>
+  <div className="nova-section-head">
+    <div>
+      <h2>فروشگاه NOVA</h2>
+      <div className="nova-muted">محصولات را بر اساس دسته‌بندی ببینید</div>
+    </div>
+  </div>
+
+  <div style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:25}}>
+    {['همه','دیجیتال','مد و پوشاک','خانه و زندگی','اکسسوری','زیبایی و مراقبت','کتاب و لوازم‌التحریر'].map(category => (
+      <button
+        key={category}
+        className={`nova-btn ${selectedCategory === category ? 'nova-primary' : 'nova-outline'}`}
+        onClick={() => setSelectedCategory(category)}
+      >
+        {category}
+      </button>
+    ))}
+  </div>
+
+  <div className="nova-grid">
+    {products
+      .filter(product => selectedCategory === 'همه' || product.category === selectedCategory)
+      .map(product => (
+        <article className="nova-product" key={product.name}>
+          <img src={product.image} alt={product.name} loading="lazy" />
+          <div className="nova-product-info">
+            <small>{product.category}</small>
+            <h3>{product.name}</h3>
+            <div className="nova-price">{product.price}</div>
           </div>
-          <div className="nova-grid">
-            {products.map((product) => (
-              <article className="nova-product" key={product.name}>
-                <img src={product.image} alt={product.name} loading="lazy" />
-                <div className="nova-product-info">
-                  <small>{product.category}</small>
-                  <h3>{product.name}</h3>
-                  <div className="nova-price">{product.price}</div>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="nova-muted">
-            این محصولات فعلاً نمونه نمایشی هستند؛ محصولات واقعی فروشندگان پس از اتصال فروشگاه‌ها نمایش داده می‌شوند.
-          </p>
-        </section>
+        </article>
+      ))}
+  </div>
+
+  <p className="nova-muted">
+    محصولات فعلاً نمونه نمایشی هستند و بعداً محصولات واقعی فروشندگان نمایش داده می‌شوند.
+  </p>
+</section>
 
         <section id="features" className="nova-wrap nova-section">
           <div className="nova-section-head">
