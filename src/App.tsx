@@ -1132,8 +1132,30 @@ function noticeArea() {
     );
   }
 
-  if (!session) {
-    return authScreen();
+  if (!session && showHome) {
+  return (
+    <Home
+      onLogin={() => {
+        setShowHome(false);
+        setAuthMode('login');
+      }}
+      onBuyerSignup={() => {
+        setAccountType('buyer');
+        setAuthMode('signup');
+        setShowHome(false);
+      }}
+      onSellerSignup={() => {
+        setAccountType('seller');
+        setAuthMode('signup');
+        setShowHome(false);
+      }}
+    />
+  );
+}
+
+if (!session) {
+  return authScreen();
+}
   }
 if (user?.user_metadata?.account_type === 'buyer') {
   const buyerTabs = [
