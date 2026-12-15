@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
-import { supabase } from './supabase';
+import { supabase } from './supabase'; 
+import Home from './Home';
 import './App.css';
 
 type Page =
