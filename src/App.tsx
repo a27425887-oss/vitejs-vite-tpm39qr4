@@ -1155,9 +1155,9 @@ function noticeArea() {
 }
 
 if (!session) {
-  return authScreen();
+  return authScreen(); 
 }
-  }
+  
 if (user?.user_metadata?.account_type === 'buyer') {
   const buyerTabs = [
     { id: 'خانه', icon: '⌂' },
