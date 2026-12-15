@@ -1,5 +1,4 @@
 import { useState } from 'react';
-
 type HomeProps = {
   onLogin: () => void;
   onBuyerSignup: () => void;
@@ -44,6 +43,7 @@ export default function Home({
   onBuyerSignup,
   onSellerSignup
 }: HomeProps) {
+const [selectedCategory, setSelectedCategory] = useState('همه');
   return (
     <div dir="rtl" className="nova-home">
       <style>{`
