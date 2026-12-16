@@ -1364,7 +1364,8 @@ if (user?.user_metadata?.account_type === 'buyer') {
         const { error } = await supabase.from('orders').insert({
           user_id: user.id,
           buyer_id: user.id,
-          product_id: item.id,
+organization_id: item.organization_id,
+product_id: item.id,
           product_name: item.name,
           quantity: 1,
           total: Number(item.price || 0),
