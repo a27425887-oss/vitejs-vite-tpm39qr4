@@ -1320,8 +1320,40 @@ if (user?.user_metadata?.account_type === 'buyer') {
   </div>
 )}
           
-          {buyerTab === 'سبد خرید' && (
-            <p>سبد خرید شما فعلاً خالی است.</p>
+         {buyerTab === 'سبد خرید' && (
+  <div>
+    {cart.length === 0 ? (
+      <p>سبد خرید شما خالی است.</p>
+    ) : (
+      <>
+        {cart.map((item, index) => (
+          <div key={`${item.id}-${index}`} style={{
+            ...card,
+            marginBottom: 12,
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}>
+            <div>
+              <strong>{item.name}</strong>
+              <p>{money(item.price)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCart(prev => prev.filter((_, i) => i !== index))}
+              style={linkStyle}
+            >
+              حذف
+            </button>
+          </div>
+        ))}
+        <h3>
+          مجموع: {money(cart.reduce((sum, item) => sum + Number(item.price || 0), 0))}
+        </h3>
+      </>
+    )}
+  </div>
+)}
           )}
           {buyerTab === 'سفارش‌های من' && (
             <p>سفارش‌های شما در این قسمت نمایش داده خواهند شد.</p>
