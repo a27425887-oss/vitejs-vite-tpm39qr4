@@ -1270,8 +1270,22 @@ if (user?.user_metadata?.account_type === 'buyer') {
           {buyerTab === 'خانه' && (
             <p>خوش آمدید! از منوی کناری فروشگاه و سفارش‌هایتان را مدیریت کنید.</p>
           )}
-          {buyerTab === 'فروشگاه' && (
-            <p>محصولات فروشگاه در این قسمت نمایش داده خواهند شد.</p>
+         {buyerTab === 'فروشگاه' && (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
+    {buyerProducts.length === 0 ? (
+      <p>هنوز محصولی برای فروش منتشر نشده است.</p>
+    ) : (
+      buyerProducts.map(product => (
+        <div key={product.id} style={{ border: `1px solid ${C.border}`, borderRadius: 12, padding: 14 }}>
+          <h3>{product.name}</h3>
+          <p>{product.category || 'بدون دسته‌بندی'}</p>
+          <strong style={{ color: C.green }}>{money(product.price)}</strong>
+          <p>موجودی: {product.stock || 0}</p>
+        </div>
+      ))
+    )}
+  </div>
+)}
           )}
           {buyerTab === 'سبد خرید' && (
             <p>سبد خرید شما فعلاً خالی است.</p>
