@@ -308,7 +308,29 @@ const [orderStatus, setOrderStatus] = useState('pending');
       listener.subscription.unsubscribe();
     };
   }, [loadData]);
+  useEffect(() => {
+    if (user?.user_metadata?.account_type !== 'buyer') {
+      setBuyerProducts([]);
+      return;
+    }
 
+    const loadBuyerProducts = async () => {
+      const { data, error } = await supabase
+        .from('products')
+        .select('id, name, category, price, stock')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        showError(error);
+        return;
+      }
+
+      setBuyerProducts(data || []);
+    };
+
+    loadBuyerProducts();
+  }, [user?.id, user?.user_metadata?.account_type]);
   async function handleAuth(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
