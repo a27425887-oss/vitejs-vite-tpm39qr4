@@ -1179,6 +1179,9 @@ function noticeArea() {
 
 if (!session) {
   return authScreen(); 
+if (authMode === 'recovery') {
+  return authScreen();
+}
 }
   
 if (user?.user_metadata?.account_type === 'buyer') {
