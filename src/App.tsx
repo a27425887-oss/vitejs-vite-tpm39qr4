@@ -140,6 +140,7 @@ const [error, setError] = useState('');
   const [customers, setCustomers] = useState<Row[]>([]);
   const [products, setProducts] = useState<Row[]>([]);
 const [buyerProducts, setBuyerProducts] = useState<Row[]>([]);
+const [cart, setCart] = useState<Row[]>([]);
   const [orders, setOrders] = useState<Row[]>([]);
   const [branches, setBranches] = useState<Row[]>([]);
 
