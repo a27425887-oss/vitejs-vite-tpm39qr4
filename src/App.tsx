@@ -318,7 +318,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
     const loadBuyerProducts = async () => {
       const { data, error } = await supabase
         .from('products')
-        .select('id, name, category, price, stock')
+        .select('id, name, category, price, stock, organization_id')
         .eq('is_published', true)
         .order('created_at', { ascending: false });
 
