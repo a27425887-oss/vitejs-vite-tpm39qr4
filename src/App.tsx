@@ -1307,6 +1307,13 @@ if (user?.user_metadata?.account_type === 'buyer') {
           <p>{product.category || 'بدون دسته‌بندی'}</p>
           <strong style={{ color: C.green }}>{money(product.price)}</strong>
           <p>موجودی: {product.stock || 0}</p>
+<button
+  type="button"
+  onClick={() => setCart(prev => [...prev, product])}
+  style={{ ...primary, width: '100%' }}
+>
+  افزودن به سبد خرید
+</button>
         </div>
       ))
     )}
