@@ -1350,6 +1350,43 @@ if (user?.user_metadata?.account_type === 'buyer') {
         <h3>
           مجموع: {money(cart.reduce((sum, item) => sum + Number(item.price || 0), 0))}
         </h3>
+<button
+  type="button"
+  disabled={busy || cart.length === 0}
+  onClick={async () => {
+    if (!user?.id) return;
+
+    setBusy(true);
+    clearNotice();
+
+    try {
+      for (const item of cart) {
+        const { error } = await supabase.from('orders').insert({
+          user_id: user.id,
+          buyer_id: user.id,
+          product_id: item.id,
+          product_name: item.name,
+          quantity: 1,
+          total: Number(item.price || 0),
+          total_amount: Number(item.price || 0),
+          status: 'pending',
+        });
+
+        if (error) throw error;
+      }
+
+      setCart([]);
+      setMessage('سفارش شما ثبت شد.');
+    } catch (reason) {
+      showError(reason);
+    } finally {
+      setBusy(false);
+    }
+  }}
+  style={{ ...primary, width: '100%' }}
+>
+  {busy ? 'در حال ثبت...' : 'ثبت سفارش'}
+</button>
       </>
     )}
   </div>
