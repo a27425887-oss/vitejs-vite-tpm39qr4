@@ -1311,7 +1311,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
     )}
   </div>
 )}
-          )}
+          
           {buyerTab === 'سبد خرید' && (
             <p>سبد خرید شما فعلاً خالی است.</p>
           )}
