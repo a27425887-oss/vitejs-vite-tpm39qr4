@@ -1892,7 +1892,18 @@ product_id: item.id,
                   </div>
 
                   <div style={{ marginTop: 7, fontSize: 13 }}>
-                    وضعیت: {order.status || 'ثبت‌شده'}
+                    وضعیت سفارش:
+<select
+  style={inputStyle}
+  value={order.status || 'pending'}
+  disabled={busy}
+  onChange={event => updateOrderStatus(order, event.target.value)}
+>
+  <option value="pending">در انتظار بررسی</option>
+  <option value="paid">پرداخت‌شده</option>
+  <option value="completed">تکمیل‌شده</option>
+  <option value="cancelled">لغوشده</option>
+</select>
 <div style={{ marginTop: 12 }}>
   <button
     type="button"
