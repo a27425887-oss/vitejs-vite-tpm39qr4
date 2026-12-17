@@ -424,8 +424,17 @@ export default function Home({
                     </div>
 
                     <div className="nova-stock">
-                      موجودی: {Number(product.stock).toLocaleString('fa-IR')}
-                    </div>
+  موجودی: {Number(product.stock).toLocaleString('fa-IR')}
+</div>
+
+<button
+  type="button"
+  className="nova-btn nova-primary"
+  style={{ width: '100%', marginTop: 14 }}
+  onClick={onLogin}
+>
+  ورود برای خرید
+</button>
                   </div>
                 </article>
               ))}
