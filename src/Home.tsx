@@ -196,22 +196,35 @@ useEffect(() => {
   </div>
 
   <div className="nova-grid">
-.map(product => (
-    {products
-      .filter(product => selectedCategory === 'همه' || product.category === selectedCategory)
-      .map(product => (
-        <article className="nova-product" key={product.name}>
-          <img src={product.image} alt={product.name} loading="lazy" />
-          <div className="nova-product-info">
-            <small>{product.category}</small>
-            <h3>{product.name}</h3>
-            <div className="nova-price">{product.price}</div>
+  {products
+    .filter(product =>
+      selectedCategory === 'همه' ||
+      product.category === selectedCategory
+    )
+    .map(product => (
+      <article className="nova-product" key={product.id}>
+        <div
+          style={{
+            height: 190,
+            display: 'grid',
+            placeItems: 'center',
+            background: '#f0ecff',
+            color: '#7654e8',
+            fontSize: 38
+          }}
+        >
+          ◈
+        </div>
+        <div className="nova-product-info">
+          <small>{product.category || 'بدون دسته‌بندی'}</small>
+          <h3>{product.name}</h3>
+          <div className="nova-price">
+            {Number(product.price).toLocaleString('fa-IR')} تومان
           </div>
-        </article>
-      ))}
-  </div>
-
-  <p className="nova-muted">
+        </div>
+      </article>
+    ))}
+</div>
     محصولات فعلاً نمونه نمایشی هستند و بعداً محصولات واقعی فروشندگان نمایش داده می‌شوند.
   </p>
 </section>
