@@ -1873,7 +1873,7 @@ product_id: item.id,
     : `سفارش ${String(order.id).slice(0, 8)}`}
 </strong>
 
-{order.buyer_id && (
+{order.buyer_user_id && (
   <div style={{ color: C.green, fontSize: 13, marginTop: 6 }}>
     ثبت‌شده توسط خریدار سایت
   </div>
