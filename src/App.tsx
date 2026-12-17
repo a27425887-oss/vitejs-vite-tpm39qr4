@@ -115,7 +115,6 @@ function Field({
 }
 
 function App() {
-  const [session, setSession] = useState<any>(null);
 const user = session?.user;
   const [loading, setLoading] = useState(true);
 const [showHome, setShowHome] = useState(true);
