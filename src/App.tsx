@@ -1283,7 +1283,10 @@ if (user?.user_metadata?.account_type === 'buyer') {
           {buyerTabs.map(item => (
             <button
               key={item.id}
-              onClick={() => setBuyerTab(item.id)}
+              onClick={() => {
+  setBuyerTab(item.id);
+  setIsMobileMenuOpen(false);
+}}
               style={{
                 border: 0,
                 borderRadius: 9,
