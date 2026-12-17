@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { supabase } from './supabase';
 import { useState } from 'react';
 type HomeProps = {
   onLogin: () => void;
