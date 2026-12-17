@@ -7,32 +7,13 @@ type HomeProps = {
   onSellerSignup: () => void;
 };
 
-const products = [
-  {
-    name: 'ساعت مینیمال',
-    category: 'اکسسوری',
-    price: '۲,۴۵۰,۰۰۰ تومان',
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700'
-  },
-  {
-    name: 'کیف چرمی',
-    category: 'مد و پوشاک',
-    price: '۳,۸۰۰,۰۰۰ تومان',
-    image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700'
-  },
-  {
-    name: 'هدفون بی‌سیم',
-    category: 'دیجیتال',
-    price: '۴,۲۰۰,۰۰۰ تومان',
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700'
-  },
-  {
-    name: 'دکور مدرن',
-    category: 'خانه و زندگی',
-    price: '۱,۹۵۰,۰۰۰ تومان',
-    image: 'https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=700'
-  }
-];
+type Product = {
+  id: string;
+  name: string;
+  category: string | null;
+  price: number;
+  stock: number;
+};
 
 const features = [
   ['◈', 'مدیریت هوشمند', 'مشتریان، سفارش‌ها و محصولات را یکجا مدیریت کنید.'],
