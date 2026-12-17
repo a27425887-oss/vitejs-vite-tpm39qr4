@@ -196,6 +196,7 @@ useEffect(() => {
   </div>
 
   <div className="nova-grid">
+.map(product => (
     {products
       .filter(product => selectedCategory === 'همه' || product.category === selectedCategory)
       .map(product => (
