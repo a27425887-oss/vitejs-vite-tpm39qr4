@@ -433,6 +433,29 @@ const [orderStatus, setOrderStatus] = useState('pending');
       setBusy(false);
     }
   }
+async function updateOrderStatus(record: Row, status: string) {
+  if (!user?.id || !organization?.id) return;
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error } = await supabase
+      .from('orders')
+      .update({ status })
+      .eq('id', record.id)
+      .eq('organization_id', organization.id);
+
+    if (error) throw error;
+
+    setMessage('وضعیت سفارش تغییر کرد.');
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
   async function logout() {
     setBusy(true);
     await supabase.auth.signOut();
