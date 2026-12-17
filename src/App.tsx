@@ -151,7 +151,7 @@ useEffect(() => {
     const { data, error } = await supabase
       .from('orders')
       .select('id, product_name, quantity, total_amount, status, created_at')
-      .eq('buyer_id', user.id)
+      .eq('buyer_user_id', user.id)
       .order('created_at', { ascending: false });
 
     if (error) {
