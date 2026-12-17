@@ -181,7 +181,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
   const [branchName, setBranchName] = useState('');
   const [searchText, setSearchText] = useState('');
 
- const [session, setSession] = useState<any>(null);
+ 
 
   const clearNotice = () => {
     setError('');
