@@ -1416,8 +1416,22 @@ product_id: item.id,
 )}
           
           {buyerTab === 'سفارش‌های من' && (
-            <p>سفارش‌های شما در این قسمت نمایش داده خواهند شد.</p>
-          )}
+  <div>
+    <h2>سفارش‌های من</h2>
+    {buyerOrders.length === 0 ? (
+      <p>هنوز سفارشی ثبت نکرده‌اید.</p>
+    ) : (
+      buyerOrders.map(order => (
+        <div key={order.id} style={{ ...card, marginBottom: 12, padding: 16 }}>
+          <strong>{order.product_name}</strong>
+          <p>تعداد: {order.quantity}</p>
+          <p>مبلغ: {money(order.total_amount)} تومان</p>
+          <p>وضعیت: {order.status === 'pending' ? 'در انتظار بررسی' : order.status}</p>
+        </div>
+      ))
+    )}
+  </div>
+)}
           {buyerTab === 'پروفایل' && (
             <p>ایمیل حساب: {user.email}</p>
           )}
