@@ -1845,8 +1845,16 @@ product_id: item.id,
                   }}
                 >
                   <strong>
-                    سفارش {String(order.id).slice(0, 8)}
-                  </strong>
+  {order.product_name
+    ? `خرید اینترنتی: ${order.product_name}`
+    : `سفارش ${String(order.id).slice(0, 8)}`}
+</strong>
+
+{order.buyer_id && (
+  <div style={{ color: C.green, fontSize: 13, marginTop: 6 }}>
+    ثبت‌شده توسط خریدار سایت
+  </div>
+)}
 
                   <div style={{ color: C.muted, fontSize: 13, marginTop: 7 }}>
                     تاریخ: {dateText(order.created_at)}
