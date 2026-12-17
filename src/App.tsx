@@ -141,6 +141,28 @@ const [error, setError] = useState('');
   const [products, setProducts] = useState<Row[]>([]);
 const [buyerProducts, setBuyerProducts] = useState<Row[]>([]);
 const [cart, setCart] = useState<Row[]>([]);
+const [buyerOrders, setBuyerOrders] = useState<Row[]>([]);
+
+useEffect(() => {
+  if (!user?.id || user.user_metadata?.account_type !== 'buyer') return;
+
+  const loadOrders = async () => {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('id, product_name, quantity, total_amount, status, created_at')
+      .eq('buyer_id', user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      showError(error);
+      return;
+    }
+
+    setBuyerOrders(data || []);
+  };
+
+  loadOrders();
+}, [user?.id, user?.user_metadata?.account_type]);
   const [orders, setOrders] = useState<Row[]>([]);
   const [branches, setBranches] = useState<Row[]>([]);
 
