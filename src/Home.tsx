@@ -27,6 +27,24 @@ export default function Home({
   onSellerSignup
 }: HomeProps) {
 const [selectedCategory, setSelectedCategory] = useState('همه');
+const [products, setProducts] = useState<Product[]>([]);
+
+useEffect(() => {
+  async function loadProducts() {
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, name, category, price, stock')
+      .eq('is_published', true)
+      .gt('stock', 0)
+      .order('created_at', { ascending: false });
+
+    if (!error) {
+      setProducts(data || []);
+    }
+  }
+
+  loadProducts();
+}, []);
   return (
     <div dir="rtl" className="nova-home">
       <style>{`
