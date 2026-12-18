@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
 import { supabase } from './supabase'; 
@@ -1423,7 +1424,8 @@ if (user?.user_metadata?.account_type === 'buyer') {
     try {
       for (const item of cart) {
         const { error } = await supabase.from('orders').insert({
-          buyer_user_id: user.id,
+          user_id: user.id,
+buyer_user_id: user.id,
 organization_id: item.organization_id,
 product_id: item.id,
           product_name: item.name,
