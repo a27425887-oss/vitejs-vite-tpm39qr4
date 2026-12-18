@@ -167,7 +167,19 @@ useEffect(() => {
 }, [user?.id, user?.user_metadata?.account_type]);
   const [orders, setOrders] = useState<Row[]>([]);
   const [branches, setBranches] = useState<Row[]>([]);
+const [invoices, setInvoices] = useState<Row[]>([]);
+const [financialIncome, setFinancialIncome] = useState<Row[]>([]);
+const [financialExpenses, setFinancialExpenses] = useState<Row[]>([]);
 
+const [invoiceCustomer, setInvoiceCustomer] = useState('');
+const [invoiceDescription, setInvoiceDescription] = useState('');
+const [invoiceAmount, setInvoiceAmount] = useState('');
+
+const [incomeTitle, setIncomeTitle] = useState('');
+const [incomeAmount, setIncomeAmount] = useState('');
+
+const [expenseTitle, setExpenseTitle] = useState('');
+const [expenseAmount, setExpenseAmount] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
