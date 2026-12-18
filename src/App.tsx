@@ -2281,7 +2281,7 @@ product_id: item.id,
         </>
       );
     }
-<form onSubmit={saveProfile}>
+
     if (page === 'profile' || page === 'settings') {
       return (
         <>
