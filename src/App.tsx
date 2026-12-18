@@ -2074,64 +2074,109 @@ product_id: item.id,
       );
     }
 
+    
     if (page === 'financial') {
+      const incomeTotal = financialIncome.reduce(
+        (sum, item) => sum + Number(item.amount || 0), 0
+      );
+      const expenseTotal = financialExpenses.reduce(
+        (sum, item) => sum + Number(item.amount || 0), 0
+      );
+      const invoiceTotal = invoices.reduce(
+        (sum, item) => sum + Number(item.amount || 0), 0
+      );
+
       return (
         <>
-          {pageTitle('گزارش مالی', 'نمای کلی اطلاعات مالی سفارش‌ها')}
+          {pageTitle('مرکز مالی NOVA', 'مدیریت فاکتورها، درآمدها و هزینه‌های کسب‌وکار')}
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-              gap: 14,
-            }}
-          >
-            {statCard('مجموع فروش', money(totalSales), 'مجموع مبلغ سفارش‌ها')}
-            {statCard('تعداد سفارش‌ها', orders.length, 'تمام سفارش‌ها')}
-            {statCard(
-              'میانگین سفارش',
-              money(orders.length ? totalSales / orders.length : 0),
-              'میانگین مبلغ هر سفارش'
-            )}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            gap: 14
+          }}>
+            {statCard('مجموع درآمد', money(incomeTotal), 'درآمدهای ثبت‌شده')}
+            {statCard('مجموع هزینه', money(expenseTotal), 'هزینه‌های ثبت‌شده')}
+            {statCard('مانده درآمد و هزینه', money(incomeTotal - expenseTotal), 'درآمد منهای هزینه')}
+            {statCard('فاکتورها', invoices.length, 'تعداد فاکتورهای صادرشده')}
           </div>
 
           <div style={{ ...card, marginTop: 18 }}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>
-              جزئیات سفارش‌ها
-            </h3>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>ثبت فاکتور جدید</h3>
+            <form onSubmit={addInvoice}>
+              <Field label="نام مشتری" value={invoiceCustomer}
+                onChange={setInvoiceCustomer} placeholder="نام مشتری" />
+              <Field label="شرح فاکتور" value={invoiceDescription}
+                onChange={setInvoiceDescription} placeholder="شرح کالا یا خدمات" />
+              <Field label="مبلغ فاکتور به تومان" value={invoiceAmount}
+                onChange={setInvoiceAmount} type="number" placeholder="مبلغ" />
+              <button type="submit" disabled={busy} style={primary}>ثبت فاکتور</button>
+            </form>
+          </div>
 
-            {orders.length === 0 ? (
-              emptyState('اطلاعات مالی برای نمایش وجود ندارد.')
-            ) : (
-              orders.map(order => (
-                <div
-                  key={order.id}
-                  style={{
-                    padding: 12,
-                    borderBottom: `1px solid ${C.border}`,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: 10,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <span>{dateText(order.created_at)}</span>
-                  <strong>
-                    {money(
-                      order.total_amount ??
-                      order.total ??
-                      order.amount
-                    )}
-                  </strong>
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>ثبت درآمد</h3>
+            <form onSubmit={addIncome}>
+              <Field label="عنوان درآمد" value={incomeTitle}
+                onChange={setIncomeTitle} placeholder="مثلاً فروش محصول" />
+              <Field label="مبلغ درآمد به تومان" value={incomeAmount}
+                onChange={setIncomeAmount} type="number" placeholder="مبلغ" />
+              <button type="submit" disabled={busy} style={primary}>ثبت درآمد</button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>ثبت هزینه</h3>
+            <form onSubmit={addExpense}>
+              <Field label="عنوان هزینه" value={expenseTitle}
+                onChange={setExpenseTitle} placeholder="مثلاً هزینه حمل‌ونقل" />
+              <Field label="مبلغ هزینه به تومان" value={expenseAmount}
+                onChange={setExpenseAmount} type="number" placeholder="مبلغ" />
+              <button type="submit" disabled={busy} style={primary}>ثبت هزینه</button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>فهرست فاکتورها</h3>
+            {invoices.length === 0 ? emptyState('هنوز فاکتوری ثبت نشده است.') :
+              invoices.map(item => (
+                <div key={item.id} style={{ padding: 12, borderBottom: `1px solid ${C.border}` }}>
+                  <strong>{item.invoice_number}</strong>
+                  <div>{item.customer_name || 'بدون نام مشتری'}</div>
+                  <div>{item.description || 'بدون توضیحات'}</div>
+                  <strong style={{ color: C.green }}>{money(item.amount)}</strong>
                 </div>
               ))
-            )}
+            }
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>تاریخچه درآمدها</h3>
+            {financialIncome.length === 0 ? emptyState('درآمدی ثبت نشده است.') :
+              financialIncome.map(item => (
+                <div key={item.id} style={{ padding: 12, borderBottom: `1px solid ${C.border}` }}>
+                  {item.title}
+                  <strong style={{ color: C.green, float: 'left' }}>{money(item.amount)}</strong>
+                </div>
+              ))
+            }
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>تاریخچه هزینه‌ها</h3>
+            {financialExpenses.length === 0 ? emptyState('هزینه‌ای ثبت نشده است.') :
+              financialExpenses.map(item => (
+                <div key={item.id} style={{ padding: 12, borderBottom: `1px solid ${C.border}` }}>
+                  {item.title}
+                  <strong style={{ color: '#c45b5b', float: 'left' }}>{money(item.amount)}</strong>
+                </div>
+              ))
+            }
           </div>
         </>
       );
     }
 
-    if (page === 'branches') {
       return (
         <>
           {pageTitle('مدیریت شعبه‌ها', 'مدیریت شعب و واحدهای کسب‌وکار')}
