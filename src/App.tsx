@@ -138,7 +138,8 @@ const [error, setError] = useState('');
   const [organization, setOrganization] = useState<Row | null>(null);
  
   const [businessName, setBusinessName] = useState('');
-
+const [avatarUrl, setAvatarUrl] = useState('');
+const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [customers, setCustomers] = useState<Row[]>([]);
   const [products, setProducts] = useState<Row[]>([]);
 const [buyerProducts, setBuyerProducts] = useState<Row[]>([]);
