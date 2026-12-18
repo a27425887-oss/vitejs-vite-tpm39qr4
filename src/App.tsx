@@ -498,7 +498,102 @@ async function updateOrderStatus(record: Row, status: string) {
     setBusy(false);
   }
 }
-  async function logout() {
+  async function logout() {async function addInvoice(event: FormEvent) {
+  event.preventDefault();
+
+  if (!organization?.id || !invoiceAmount || Number(invoiceAmount) <= 0) {
+    showError('مبلغ معتبر فاکتور را وارد کنید.');
+    return;
+  }
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error } = await supabase.from('nova_invoices').insert({
+      organization_id: organization.id,
+      invoice_number: `NOVA-${Date.now()}`,
+      customer_name: invoiceCustomer.trim() || null,
+      description: invoiceDescription.trim() || null,
+      amount: Number(invoiceAmount),
+      status: 'draft',
+    });
+
+    if (error) throw error;
+
+    setInvoiceCustomer('');
+    setInvoiceDescription('');
+    setInvoiceAmount('');
+    setMessage('فاکتور ثبت شد.');
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function addIncome(event: FormEvent) {
+  event.preventDefault();
+
+  if (!organization?.id || !incomeTitle.trim() || Number(incomeAmount) <= 0) {
+    showError('عنوان و مبلغ معتبر درآمد را وارد کنید.');
+    return;
+  }
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error } = await supabase.from('nova_financial_income').insert({
+      organization_id: organization.id,
+      title: incomeTitle.trim(),
+      amount: Number(incomeAmount),
+    });
+
+    if (error) throw error;
+
+    setIncomeTitle('');
+    setIncomeAmount('');
+    setMessage('درآمد ثبت شد.');
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function addExpense(event: FormEvent) {
+  event.preventDefault();
+
+  if (!organization?.id || !expenseTitle.trim() || Number(expenseAmount) <= 0) {
+    showError('عنوان و مبلغ معتبر هزینه را وارد کنید.');
+    return;
+  }
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error } = await supabase.from('nova_financial_expenses').insert({
+      organization_id: organization.id,
+      title: expenseTitle.trim(),
+      amount: Number(expenseAmount),
+    });
+
+    if (error) throw error;
+
+    setExpenseTitle('');
+    setExpenseAmount('');
+    setMessage('هزینه ثبت شد.');
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
     setBusy(true);
     await supabase.auth.signOut();
     setSession(null);
