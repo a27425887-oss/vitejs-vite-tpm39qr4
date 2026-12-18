@@ -261,38 +261,66 @@ const [orderStatus, setOrderStatus] = useState('pending');
         return;
       }
 
-      const [customerResult, productResult, orderResult, branchResult] =
-        await Promise.all([
-          supabase.from('customers')
-            .select('*')
-            .eq('organization_id', org.id)
-            .order('created_at', { ascending: false }),
+      const [
+  customerResult,
+  productResult,
+  orderResult,
+  branchResult,
+  invoiceResult,
+  incomeResult,
+  expenseResult,
+] = await Promise.all([
+  supabase.from('customers')
+    .select('*')
+    .eq('organization_id', org.id)
+    .order('created_at', { ascending: false }),
 
-          supabase.from('products')
-            .select('*')
-            .eq('organization_id', org.id)
-            .order('created_at', { ascending: false }),
+  supabase.from('products')
+    .select('*')
+    .eq('organization_id', org.id)
+    .order('created_at', { ascending: false }),
 
-          supabase.from('orders')
-            .select('*')
-            .eq('organization_id', org.id)
-            .order('created_at', { ascending: false }),
+  supabase.from('orders')
+    .select('*')
+    .eq('organization_id', org.id)
+    .order('created_at', { ascending: false }),
 
-          supabase.from('nova_branches')
-            .select('*')
-            .eq('organization_id', org.id)
-            .order('created_at', { ascending: false }),
-        ]);
+  supabase.from('nova_branches')
+    .select('*')
+    .eq('organization_id', org.id)
+    .order('created_at', { ascending: false }),
 
-      if (customerResult.error) throw customerResult.error;
-      if (productResult.error) throw productResult.error;
-      if (orderResult.error) throw orderResult.error;
-      if (branchResult.error) throw branchResult.error;
+  supabase.from('nova_invoices')
+    .select('*')
+    .eq('organization_id', org.id)
+    .order('created_at', { ascending: false }),
 
-      setCustomers(customerResult.data || []);
-      setProducts(productResult.data || []);
-      setOrders(orderResult.data || []);
-      setBranches(branchResult.data || []);
+  supabase.from('nova_financial_income')
+    .select('*')
+    .eq('organization_id', org.id)
+    .order('created_at', { ascending: false }),
+
+  supabase.from('nova_financial_expenses')
+    .select('*')
+    .eq('organization_id', org.id)
+    .order('created_at', { ascending: false }),
+]);
+
+if (customerResult.error) throw customerResult.error;
+if (productResult.error) throw productResult.error;
+if (orderResult.error) throw orderResult.error;
+if (branchResult.error) throw branchResult.error;
+if (invoiceResult.error) throw invoiceResult.error;
+if (incomeResult.error) throw incomeResult.error;
+if (expenseResult.error) throw expenseResult.error;
+
+setCustomers(customerResult.data || []);
+setProducts(productResult.data || []);
+setOrders(orderResult.data || []);
+setBranches(branchResult.data || []);
+setInvoices(invoiceResult.data || []);
+setFinancialIncome(incomeResult.data || []);
+setFinancialExpenses(expenseResult.data || []);
     } catch (reason) {
       showError(reason);
     } finally {
