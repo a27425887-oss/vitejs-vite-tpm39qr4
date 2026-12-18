@@ -899,7 +899,7 @@ async function deleteOrder(record: Row) {
     setBusy(false);
   }
 }
-  async function saveProfile(event: FormEvent) {async function uploadAvatar(file: File) {
+ async function uploadAvatar(file: File) {
   if (!user?.id) return;
 
   if (!file.type.startsWith('image/')) {
@@ -951,33 +951,35 @@ async function deleteOrder(record: Row) {
     setUploadingAvatar(false);
   }
 }
-    event.preventDefault();
 
-    if (!user?.id) return;
+async function saveProfile(event: FormEvent) {
+  event.preventDefault();
 
-    setBusy(true);
-    clearNotice();
+  if (!user?.id) return;
 
-    try {
-      const { error: saveError } = await supabase
-        .from('profiles')
-        .upsert({
-          id: user.id,
-          business_name: businessName.trim(),
-          account_type: 'seller',
-        });
+  setBusy(true);
+  clearNotice();
 
-      if (saveError) throw saveError;
+  try {
+    const { error: saveError } = await supabase
+      .from('profiles')
+      .upsert({
+        id: user.id,
+        business_name: businessName.trim(),
+        account_type: user.user_metadata?.account_type || 'seller',
+        avatar_url: avatarUrl || null,
+      });
 
-      setMessage('اطلاعات کسب‌وکار ذخیره شد.');
-      await loadData(user.id);
-    } catch (reason) {
-      showError(reason);
-    } finally {
-      setBusy(false);
-    }
+    if (saveError) throw saveError;
+
+    setMessage('اطلاعات کسب‌وکار ذخیره شد.');
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
   }
-
+}
   async function toggleProduct(record: Row) {
     if (!user?.id || !organization?.id) return;
 
