@@ -899,7 +899,58 @@ async function deleteOrder(record: Row) {
     setBusy(false);
   }
 }
-  async function saveProfile(event: FormEvent) {
+  async function saveProfile(event: FormEvent) {async function uploadAvatar(file: File) {
+  if (!user?.id) return;
+
+  if (!file.type.startsWith('image/')) {
+    showError('لطفاً یک فایل تصویری انتخاب کنید.');
+    return;
+  }
+
+  if (file.size > 3 * 1024 * 1024) {
+    showError('حجم تصویر باید کمتر از ۳ مگابایت باشد.');
+    return;
+  }
+
+  setUploadingAvatar(true);
+  clearNotice();
+
+  try {
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const path = `${user.id}/${Date.now()}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('profile-photos')
+      .upload(path, file, {
+        upsert: true,
+        contentType: file.type,
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage
+      .from('profile-photos')
+      .getPublicUrl(path);
+
+    const url = data.publicUrl;
+
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .upsert({
+        id: user.id,
+        avatar_url: url,
+      });
+
+    if (profileError) throw profileError;
+
+    setAvatarUrl(url);
+    setMessage('تصویر پروفایل ذخیره شد.');
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setUploadingAvatar(false);
+  }
+}
     event.preventDefault();
 
     if (!user?.id) return;
