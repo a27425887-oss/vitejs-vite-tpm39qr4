@@ -251,7 +251,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
 
       
       setBusinessName(profileData?.business_name || '');
-
+setAvatarUrl(profileData?.avatar_url || '');
       const org = await loadOrganization(userId);
 
       if (!org) {
