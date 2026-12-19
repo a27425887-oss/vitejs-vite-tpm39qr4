@@ -319,7 +319,6 @@ setBranches(branchResult.data || []);
 setInvoices(invoiceResult.error ? [] : invoiceResult.data || []);
 setFinancialIncome(incomeResult.error ? [] : incomeResult.data || []);
 setFinancialExpenses(expenseResult.error ? [] : expenseResult.data || []);
-setFinancialExpenses(expenseResult.data || []);
     } catch (reason) {
       showError(reason);
     } finally {
