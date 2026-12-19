@@ -1695,7 +1695,49 @@ product_id: item.id,
           </p>
 
           {noticeArea()}
+<div style={{ textAlign: 'center', marginBottom: 24 }}>
+  <div style={{
+    width: 110,
+    height: 110,
+    borderRadius: '50%',
+    overflow: 'hidden',
+    margin: '0 auto 12px',
+    background: '#7C5CFC',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: 'white',
+    fontSize: 28,
+    fontWeight: 800
+  }}>
+    {avatarUrl ? (
+      <img src={avatarUrl} alt="تصویر پروفایل"
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+    ) : 'NOVA'}
+  </div>
 
+  <label style={{
+    display: 'inline-block',
+    padding: '10px 18px',
+    background: '#7C5CFC',
+    color: 'white',
+    borderRadius: 10,
+    cursor: 'pointer'
+  }}>
+    {uploadingAvatar ? 'در حال بارگذاری...' : 'انتخاب عکس از گالری'}
+    <input
+      type="file"
+      accept="image/*"
+      disabled={uploadingAvatar}
+      style={{ display: 'none' }}
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+        if (file) uploadAvatar(file);
+        event.target.value = '';
+      }}
+    />
+  </label>
+</div>
           <form onSubmit={createOrganization}>
             <Field
               label="نام کسب‌وکار"
