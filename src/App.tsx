@@ -1637,7 +1637,17 @@ product_id: item.id,
       }
 
       setCart([]);
-      setMessage('سفارش شما ثبت شد.');
+
+const { data: refreshedOrders, error: refreshError } = await supabase
+  .from('orders')
+  .select('id, product_name, quantity, total_amount, status, created_at')
+  .eq('buyer_user_id', user.id)
+  .order('created_at', { ascending: false });
+
+if (refreshError) throw refreshError;
+
+setBuyerOrders(refreshedOrders || []);
+setMessage('سفارش شما ثبت شد.');
     } catch (reason) {
       showError(reason);
     } finally {
