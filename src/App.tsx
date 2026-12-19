@@ -1,5 +1,3 @@
-
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
 import { supabase } from './supabase'; 
@@ -137,7 +135,7 @@ const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   const [organization, setOrganization] = useState<Row | null>(null);
- 
+
   const [businessName, setBusinessName] = useState('');
 const [avatarUrl, setAvatarUrl] = useState('');
 const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -197,7 +195,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
   const [branchName, setBranchName] = useState('');
   const [searchText, setSearchText] = useState('');
 
- 
+
 
   const clearNotice = () => {
     setError('');
@@ -250,7 +248,7 @@ const [orderStatus, setOrderStatus] = useState('pending');
 
       if (profileError) throw profileError;
 
-      
+
       setBusinessName(profileData?.business_name || '');
 setAvatarUrl(profileData?.avatar_url || '');
       const org = await loadOrganization(userId);
@@ -1055,7 +1053,7 @@ async function saveProfile(event: FormEvent) {
       ).length,
     [orders]
   );
-  
+
 
 function noticeArea() {
   return (
@@ -1434,7 +1432,7 @@ if (authMode === 'recovery') {
   return authScreen();
 }
 }
-  
+
 if (user?.user_metadata?.account_type === 'buyer') {
   const buyerTabs = [
     { id: 'خانه', icon: '⌂' },
@@ -1572,7 +1570,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
     )}
   </div>
 )}
-          
+
          {buyerTab === 'سبد خرید' && (
   <div>
     {cart.length === 0 ? (
@@ -1645,7 +1643,7 @@ product_id: item.id,
     )}
   </div>
 )}
-          
+
           {buyerTab === 'سفارش‌های من' && (
   <div>
     <h2>سفارش‌های من</h2>
@@ -1798,230 +1796,38 @@ product_id: item.id,
     { id: 'profile', label: 'پروفایل', icon: '◎' },
     { id: 'settings', label: 'تنظیمات', icon: '⚙' },
   ];
+  placeholder="مثلاً 250000"
+    />
 
-  function sectionContent() {
-    if (page === 'dashboard') {
-      return (
-        <>
-          {pageTitle(
-            'داشبورد مدیریت',
-            'نمای کلی عملکرد کسب‌وکار شما'
-          )}
+    <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+      وضعیت سفارش
+      <select
+        style={inputStyle}
+        value={orderStatus}
+        onChange={event => setOrderStatus(event.target.value)}
+      >
+        <option value="pending">در انتظار بررسی</option>
+        <option value="processing">در حال پردازش</option>
+        <option value="completed">تکمیل‌شده</option>
+        <option value="cancelled">لغوشده</option>
+      </select>
+    </label>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))',
-              gap: 14,
-              marginBottom: 20,
-            }}
-          >
-            {statCard('مشتریان', customers.length, 'تعداد مشتریان ثبت‌شده')}
-            {statCard('محصولات', products.length, 'تعداد محصولات')}
-            {statCard('سفارش‌ها', orders.length, 'تمام سفارش‌های ثبت‌شده')}
-            {statCard('موجودی کالا', totalStock, 'مجموع موجودی محصولات')}
-          </div>
+    <button type="submit" disabled={busy} style={primary}>
+      ثبت سفارش جدید
+    </button>
+  </form>
+</div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: 14,
-            }}
-          >
-            {statCard(
-              'مجموع فروش',
-              money(totalSales),
-              'بر اساس اطلاعات سفارش‌ها'
-            )}
-            {statCard(
-              'سفارش‌های در انتظار',
-              pendingOrders,
-              'سفارش‌های نیازمند بررسی'
-            )}
-          </div>
-
-          <div style={{ ...card, marginTop: 20 }}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>
-              فعالیت‌های اخیر
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              فهرست سفارش‌ها
             </h3>
 
             {orders.length === 0 ? (
               emptyState('هنوز سفارشی ثبت نشده است.')
             ) : (
-              orders.slice(0, 5).map(order => (
-                <div
-                  key={order.id}
-                  style={{
-                    padding: '12px 0',
-                    borderBottom: `1px solid ${C.border}`,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: 10,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <span>سفارش {String(order.id).slice(0, 8)}</span>
-                  <strong>
-                    {money(
-                      order.total_amount ??
-                      order.total ??
-                      order.amount
-                    )}
-                  </strong>
-                </div>
-              ))
-            )}
-          </div>
-        </>
-      );
-    }
-
-    if (page === 'customers') {
-      return (
-        <>
-          {pageTitle('مدیریت مشتریان', 'ثبت و مدیریت اطلاعات مشتریان')}
-
-          <div style={card}>
-            <h3 style={{ marginTop: 0, color: C.navy }}>
-              افزودن مشتری جدید
-            </h3>
-
-            <form onSubmit={addCustomer}>
-              <Field
-                label="نام مشتری"
-                value={customerName}
-                onChange={setCustomerName}
-                placeholder="نام و نام خانوادگی"
-              />
-
-              <Field
-                label="شماره تماس"
-                value={customerPhone}
-                onChange={setCustomerPhone}
-                placeholder="شماره تلفن"
-              />
-
-              <Field
-                label="ایمیل"
-                value={customerEmail}
-                onChange={setCustomerEmail}
-                type="email"
-                placeholder="ایمیل مشتری"
-              />
-
-              <button type="submit" disabled={busy} style={primary}>
-                افزودن مشتری
-              </button>
-            </form>
-          </div>
-
-          <div style={card}>
-            <h3 style={{ marginTop: 0, color: C.navy }}>
-              فهرست مشتریان
-            </h3>
-
-            <input
-              style={inputStyle}
-              value={searchText}
-              onChange={event => setSearchText(event.target.value)}
-              placeholder="جست‌وجو در نام، تلفن یا ایمیل..."
-            />
-
-            {filteredCustomers.length === 0 ? (
-              emptyState('مشتری‌ای برای نمایش وجود ندارد.')
-            ) : (
-              filteredCustomers.map(record => (
-                <div
-                  key={record.id}
-                  style={{
-                    borderBottom: `1px solid ${C.border}`,
-                    padding: '13px 0',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <div>
-                    <strong>{record.name}</strong>
-                    <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
-                      {record.phone || 'بدون شماره'} · {record.email || 'بدون ایمیل'}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    style={secondary}
-                    onClick={() => deleteCustomer(record)}
-                  >
-                    حذف
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-        </>
-      );
-    }
-
-    if (page === 'products') {
-      return (
-        <>
-          {pageTitle('مدیریت محصولات', 'ثبت، مشاهده و مدیریت محصولات')}
-
-          <div style={card}>
-            <h3 style={{ marginTop: 0, color: C.navy }}>
-              افزودن محصول
-            </h3>
-
-            <form onSubmit={addProduct}>
-              <Field
-                label="نام محصول"
-                value={productName}
-                onChange={setProductName}
-                placeholder="نام محصول"
-              />
-
-              <Field
-                label="دسته‌بندی"
-                value={productCategory}
-                onChange={setProductCategory}
-                placeholder="دسته‌بندی محصول"
-              />
-
-              <Field
-                label="قیمت به تومان"
-                value={productPrice}
-                onChange={setProductPrice}
-                type="number"
-                placeholder="مثلاً 250000"
-              />
-
-              <Field
-                label="موجودی"
-                value={productStock}
-                onChange={setProductStock}
-                type="number"
-                placeholder="تعداد موجودی"
-              />
-
-              <button type="submit" disabled={busy} style={primary}>
-                ثبت محصول
-              </button>
-            </form>
-          </div>
-
-          <div style={card}>
-            <h3 style={{ marginTop: 0, color: C.navy }}>
-              فهرست محصولات
-            </h3>
-
-            {products.length === 0 ? (
-              emptyState('هنوز محصولی ثبت نشده است.')
-            ) : (
-              products.map(record => (
+              orders.map(record => (
                 <div
                   key={record.id}
                   style={{
@@ -2035,28 +1841,33 @@ product_id: item.id,
                   }}
                 >
                   <div>
-                    <strong>{record.name}</strong>
+                    <strong>سفارش {String(record.id).slice(0, 8)}</strong>
                     <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
-                      {record.category || 'بدون دسته‌بندی'} · موجودی: {record.stock || 0}
+                      {new Date(record.created_at).toLocaleDateString('fa-IR')}
                     </div>
                     <div style={{ color: C.green, fontWeight: 700, marginTop: 5 }}>
-                      {money(record.price)}
+                      {money(record.total_amount ?? record.total ?? record.amount)}
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      style={secondary}
-                      onClick={() => toggleProduct(record)}
+                    <select
+                      style={{ ...inputStyle, width: 145, margin: 0 }}
+                      value={record.status || 'pending'}
+                      onChange={event =>
+                        updateOrderStatus(record, event.target.value)
+                      }
                     >
-                      {record.is_published ? 'غیرفعال‌کردن' : 'فعال‌کردن'}
-                    </button>
+                      <option value="pending">در انتظار بررسی</option>
+                      <option value="processing">در حال پردازش</option>
+                      <option value="completed">تکمیل‌شده</option>
+                      <option value="cancelled">لغوشده</option>
+                    </select>
 
                     <button
                       type="button"
                       style={secondary}
-                      onClick={() => deleteProduct(record)}
+                      onClick={() => deleteOrder(record)}
                     >
                       حذف
                     </button>
@@ -2069,345 +1880,179 @@ product_id: item.id,
       );
     }
 
-    if (page === 'orders') {
+    if (page === 'financial') {
       return (
         <>
-          {pageTitle('مدیریت سفارش‌ها', 'مشاهده سفارش‌های ثبت‌شده')}
-<div style={card}>
-  <h3 style={{ marginTop: 0, color: C.navy }}>افزودن سفارش جدید</h3>
+          {pageTitle('مدیریت مالی', 'گزارش درآمد، هزینه و فاکتورها')}
 
-  <form onSubmit={addOrder}>
-    <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
-      انتخاب مشتری
-      <select
-        style={inputStyle}
-        value={orderCustomerId}
-        onChange={event => setOrderCustomerId(event.target.value)}
-      >
-        <option value="">یک مشتری انتخاب کنید</option>
-        {customers.map(customer => (
-          <option key={customer.id} value={customer.id}>
-            {customer.name}
-          </option>
-        ))}
-      </select>
-    </label>
-
-    <Field
-      label="مبلغ سفارش به تومان"
-      value={orderTotal}
-      onChange={setOrderTotal}
-      type="number"
-      placeholder="مثلاً 250000"
-    />
-
-    <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
-      وضعیت سفارش
-      <select
-        style={inputStyle}
-        value={orderStatus}
-        onChange={event => setOrderStatus(event.target.value)}
-      >
-        <option value="pending">در انتظار</option>
-        <option value="paid">پرداخت‌شده</option>
-        <option value="completed">تکمیل‌شده</option>
-        <option value="cancelled">لغوشده</option>
-      </select>
-    </label>
-
-    <button type="submit" disabled={busy || customers.length === 0} style={primary}>
-      ثبت سفارش
-    </button>
-
-    {customers.length === 0 && (
-      <p>برای ثبت سفارش، ابتدا یک مشتری اضافه کنید.</p>
-    )}
-  </form>
-</div>
-          <div style={card}>
-            {orders.length === 0 ? (
-              emptyState('هنوز سفارشی ثبت نشده است.')
-            ) : (
-              orders.map(order => (
-                <div
-                  key={order.id}
-                  style={{
-                    padding: 14,
-                    borderBottom: `1px solid ${C.border}`,
-                  }}
-                >
-                  <strong>
-  {order.product_name
-    ? `خرید اینترنتی: ${order.product_name}`
-    : `سفارش ${String(order.id).slice(0, 8)}`}
-</strong>
-
-{order.buyer_user_id && (
-  <div style={{ color: C.green, fontSize: 13, marginTop: 6 }}>
-    ثبت‌شده توسط خریدار سایت
-  </div>
-)}
-
-                  <div style={{ color: C.muted, fontSize: 13, marginTop: 7 }}>
-                    تاریخ: {dateText(order.created_at)}
-                  </div>
-
-                  <div style={{ marginTop: 7, color: C.green, fontWeight: 700 }}>
-                    {money(
-                      order.total_amount ??
-                      order.total ??
-                      order.amount
-                    )}
-                  </div>
-
-                  <div style={{ marginTop: 7, fontSize: 13 }}>
-                    وضعیت سفارش:
-<select
-  style={inputStyle}
-  value={order.status || 'pending'}
-  disabled={busy}
-  onChange={event => updateOrderStatus(order, event.target.value)}
->
-  <option value="pending">در انتظار بررسی</option>
-  <option value="paid">پرداخت‌شده</option>
-  <option value="completed">تکمیل‌شده</option>
-  <option value="cancelled">لغوشده</option>
-</select>
-<div style={{ marginTop: 12 }}>
-  <button
-    type="button"
-    style={secondary}
-    onClick={() => deleteOrder(order)}
-  >
-    حذف سفارش
-  </button>
-</div>
-                  </div>
-                </div>
-              ))
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: 14,
+            }}
+          >
+            {statCard(
+              'مجموع فروش',
+              money(totalSales),
+              'بر اساس سفارش‌ها'
+            )}
+            {statCard(
+              'تعداد فاکتورها',
+              invoices.length,
+              'فاکتورهای ثبت‌شده'
+            )}
+            {statCard(
+              'تعداد درآمدها',
+              financialIncome.length,
+              'ثبت‌های درآمد'
+            )}
+            {statCard(
+              'تعداد هزینه‌ها',
+              financialExpenses.length,
+              'ثبت‌های هزینه'
             )}
           </div>
-        </>
-      );
-    }
 
-    
-    if (page === 'financial') {
-      const incomeTotal = financialIncome.reduce(
-        (sum, item) => sum + Number(item.amount || 0), 0
-      );
-      const expenseTotal = financialExpenses.reduce(
-        (sum, item) => sum + Number(item.amount || 0), 0
-      );
-      const invoiceTotal = invoices.reduce(
-        (sum, item) => sum + Number(item.amount || 0), 0
-      );
-
-      return (
-        <>
-          {pageTitle('مرکز مالی NOVA', 'مدیریت فاکتورها، درآمدها و هزینه‌های کسب‌وکار')}
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-            gap: 14
-          }}>
-            {statCard('مجموع درآمد', money(incomeTotal), 'درآمدهای ثبت‌شده')}
-            {statCard('مجموع هزینه', money(expenseTotal), 'هزینه‌های ثبت‌شده')}
-            {statCard('مانده درآمد و هزینه', money(incomeTotal - expenseTotal), 'درآمد منهای هزینه')}
-            {statCard('فاکتورها', invoices.length, 'تعداد فاکتورهای صادرشده')}
-          </div>
-
-          <div style={{ ...card, marginTop: 18 }}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>ثبت فاکتور جدید</h3>
+          <div style={card}>
+            <h3 style={{ color: C.navy }}>ثبت فاکتور جدید</h3>
             <form onSubmit={addInvoice}>
-              <Field label="نام مشتری" value={invoiceCustomer}
-                onChange={setInvoiceCustomer} placeholder="نام مشتری" />
-              <Field label="شرح فاکتور" value={invoiceDescription}
-                onChange={setInvoiceDescription} placeholder="شرح کالا یا خدمات" />
-              <Field label="مبلغ فاکتور به تومان" value={invoiceAmount}
-                onChange={setInvoiceAmount} type="number" placeholder="مبلغ" />
-              <button type="submit" disabled={busy} style={primary}>ثبت فاکتور</button>
-            </form>
-          </div>
-
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>ثبت درآمد</h3>
-            <form onSubmit={addIncome}>
-              <Field label="عنوان درآمد" value={incomeTitle}
-                onChange={setIncomeTitle} placeholder="مثلاً فروش محصول" />
-              <Field label="مبلغ درآمد به تومان" value={incomeAmount}
-                onChange={setIncomeAmount} type="number" placeholder="مبلغ" />
-              <button type="submit" disabled={busy} style={primary}>ثبت درآمد</button>
-            </form>
-          </div>
-
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>ثبت هزینه</h3>
-            <form onSubmit={addExpense}>
-              <Field label="عنوان هزینه" value={expenseTitle}
-                onChange={setExpenseTitle} placeholder="مثلاً هزینه حمل‌ونقل" />
-              <Field label="مبلغ هزینه به تومان" value={expenseAmount}
-                onChange={setExpenseAmount} type="number" placeholder="مبلغ" />
-              <button type="submit" disabled={busy} style={primary}>ثبت هزینه</button>
-            </form>
-          </div>
-
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>فهرست فاکتورها</h3>
-            {invoices.length === 0 ? emptyState('هنوز فاکتوری ثبت نشده است.') :
-              invoices.map(item => (
-                <div key={item.id} style={{ padding: 12, borderBottom: `1px solid ${C.border}` }}>
-                  <strong>{item.invoice_number}</strong>
-                  <div>{item.customer_name || 'بدون نام مشتری'}</div>
-                  <div>{item.description || 'بدون توضیحات'}</div>
-                  <strong style={{ color: C.green }}>{money(item.amount)}</strong>
-                </div>
-              ))
-            }
-          </div>
-
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>تاریخچه درآمدها</h3>
-            {financialIncome.length === 0 ? emptyState('درآمدی ثبت نشده است.') :
-              financialIncome.map(item => (
-                <div key={item.id} style={{ padding: 12, borderBottom: `1px solid ${C.border}` }}>
-                  {item.title}
-                  <strong style={{ color: C.green, float: 'left' }}>{money(item.amount)}</strong>
-                </div>
-              ))
-            }
-          </div>
-
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>تاریخچه هزینه‌ها</h3>
-            {financialExpenses.length === 0 ? emptyState('هزینه‌ای ثبت نشده است.') :
-              financialExpenses.map(item => (
-                <div key={item.id} style={{ padding: 12, borderBottom: `1px solid ${C.border}` }}>
-                  {item.title}
-                  <strong style={{ color: '#c45b5b', float: 'left' }}>{money(item.amount)}</strong>
-                </div>
-              ))
-            }
-          </div>
-        </>
-      );
-    }
-
-      return (
-        <>
-          {pageTitle('مدیریت شعبه‌ها', 'مدیریت شعب و واحدهای کسب‌وکار')}
-
-          <div style={card}>
-            <h3 style={{ marginTop: 0, color: C.navy }}>
-              افزودن شعبه
-            </h3>
-
-            <form onSubmit={addBranch}>
               <Field
-                label="نام شعبه"
-                value={branchName}
-                onChange={setBranchName}
-                placeholder="نام شعبه جدید"
+                label="نام مشتری"
+                value={invoiceCustomer}
+                onChange={setInvoiceCustomer}
+                placeholder="نام مشتری"
               />
-
+              <Field
+                label="شرح فاکتور"
+                value={invoiceDescription}
+                onChange={setInvoiceDescription}
+                placeholder="شرح خدمات یا کالا"
+              />
+              <Field
+                label="مبلغ به تومان"
+                value={invoiceAmount}
+                onChange={setInvoiceAmount}
+                type="number"
+                placeholder="مبلغ فاکتور"
+              />
               <button type="submit" disabled={busy} style={primary}>
-                افزودن شعبه
+                ثبت فاکتور
               </button>
             </form>
           </div>
 
           <div style={card}>
-            <h3 style={{ marginTop: 0, color: C.navy }}>
-              فهرست شعبه‌ها
-            </h3>
+            <h3 style={{ color: C.navy }}>ثبت درآمد</h3>
+            <form onSubmit={addIncome}>
+              <Field
+                label="عنوان درآمد"
+                value={incomeTitle}
+                onChange={setIncomeTitle}
+                placeholder="عنوان درآمد"
+              />
+              <Field
+                label="مبلغ به تومان"
+                value={incomeAmount}
+                onChange={setIncomeAmount}
+                type="number"
+                placeholder="مبلغ درآمد"
+              />
+              <button type="submit" disabled={busy} style={primary}>
+                ثبت درآمد
+              </button>
+            </form>
+          </div>
 
-            {branches.length === 0 ? (
-              emptyState('هنوز شعبه‌ای ثبت نشده است.')
-            ) : (
-              branches.map(branch => (
-                <div
-                  key={branch.id}
-                  style={{
-                    padding: 13,
-                    borderBottom: `1px solid ${C.border}`,
-                  }}
-                >
-                  <strong>{branch.name}</strong>
-                  <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
-                    کد شعبه: {branch.code || '—'}
+          <div style={card}>
+            <h3 style={{ color: C.navy }}>ثبت هزینه</h3>
+            <form onSubmit={addExpense}>
+              <Field
+                label="عنوان هزینه"
+                value={expenseTitle}
+                onChange={setExpenseTitle}
+                placeholder="عنوان هزینه"
+              />
+              <Field
+                label="مبلغ به تومان"
+                value={expenseAmount}
+                onChange={setExpenseAmount}
+                type="number"
+                placeholder="مبلغ هزینه"
+              />
+              <button type="submit" disabled={busy} style={primary}>
+                ثبت هزینه
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy }}>فاکتورهای اخیر</h3>
+            {invoices.length === 0
+              ? emptyState('هنوز فاکتوری ثبت نشده است.')
+              : invoices.map(invoice => (
+                  <div
+                    key={invoice.id}
+                    style={{
+                      padding: 12,
+                      borderBottom: `1px solid ${C.border}`,
+                    }}
+                  >
+                    <strong>{invoice.invoice_number}</strong>
+                    <p>{invoice.customer_name || 'بدون نام مشتری'}</p>
+                    <strong>{money(invoice.amount)}</strong>
                   </div>
-                </div>
-              ))
-            )}
+                ))}
           </div>
         </>
       );
     }
 
-    if (page === 'profile' || page === 'settings') {
+    if (page === 'branches') {
       return (
         <>
-          {pageTitle(
-            page === 'profile' ? 'پروفایل کسب‌وکار' : 'تنظیمات',
-            'مدیریت اطلاعات حساب و کسب‌وکار'
-          )}
-<div style={{ textAlign: 'center', marginBottom: 24 }}>
-  <div style={{
-    width: 110,
-    height: 110,
-    borderRadius: '50%',
-    overflow: 'hidden',
-    margin: '0 auto 12px',
-    background: '#7C5CFC',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: 'white',
-    fontSize: 28,
-    fontWeight: 800
-  }}>
-    {avatarUrl ? (
-      <img src={avatarUrl} alt="تصویر پروفایل"
-        style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-    ) : 'NOVA'}
-  </div>
-  <label style={{
-    display: 'inline-block',
-    padding: '10px 18px',
-    background: '#7C5CFC',
-    color: 'white',
-    borderRadius: 10,
-    cursor: 'pointer'
-  }}>
-    {uploadingAvatar ? 'در حال بارگذاری...' : 'انتخاب عکس از گالری'}
-    <input
-      type="file"
-      accept="image/*"
-      disabled={uploadingAvatar}
-      style={{ display: 'none' }}
-      onChange={(event) => {
-        const file = event.target.files?.[0];
-        if (file) uploadAvatar(file);
-        event.target.value = '';
-      }}
-    />
-  </label>
-</div>
+          {pageTitle('مدیریت شعبه‌ها', 'مدیریت شعب و محل‌های فعالیت')}
+
           <div style={card}>
-          <form onSubmit={saveProfile}>
+            <h3 style={{ color: C.navy }}>افزودن شعبه</h3>
+            <form onSubmit={addBranch}>
               <Field
-                label="نام کسب‌وکار"
+                label="نام شعبه"
+                value={branchName}
+                onChange={setBranchName}
+                placeholder="مثلاً شعبه مرکزی"
+              />
+              <button type="submit" disabled={busy} style={primary}>
+                ثبت شعبه
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy }}>فهرست شعبه‌ها</h3>
+            {branches.length === 0
+              ? emptyState('هنوز شعبه‌ای ثبت نشده است.')
+              : branches.map(branch => (
+                  <div
+                    key={branch.id}
+                    style={{
+                      padding: 13,
+                      borderBottom: `1px solid ${C.border}`,
+                    }}
+                  >
+                    <strong>{branch.name}</strong>
+                    <p style={{ color: C.muted, fontSize: 12 }}>
+                      کد شعبه: {branch.code || '—'}
+                    </p>
+                  </div>
+                ))}
+          </div>
+        </>
+      );
+    }
                 value={businessName}
                 onChange={setBusinessName}
                 placeholder="نام کسب‌وکار"
-              />
-
-              <Field
-                label="ایمیل حساب"
-                value={user?.email || ''}
-                onChange={() => {}}
-                placeholder=""
               />
 
               <button type="submit" disabled={busy} style={primary}>
@@ -2417,27 +2062,16 @@ product_id: item.id,
           </div>
 
           <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>
-              اطلاعات فضای کاری
-            </h3>
-            <p>نام: {organization?.name || '—'}</p>
-           <p>شناسه: {organization?.id || '—'}</p>
-          </div>
-
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>
-              حساب کاربری
-            </h3>
-            <p style={{ color: C.muted }}>{user?.email}</p>
-            <button type="button" onClick={logout} style={secondary}>
-              خروج از حساب
-            </button>
+            <h3 style={{ color: C.navy }}>اطلاعات حساب</h3>
+            <p>ایمیل: {user.email}</p>
+            <p>نام کسب‌وکار: {organization.name}</p>
+            <p>شناسه کسب‌وکار: {organization.id}</p>
           </div>
         </>
       );
     }
 
-    return emptyState('این بخش در دسترس نیست.');
+    return emptyState('بخش موردنظر پیدا نشد.');
   }
 
   return (
@@ -2450,83 +2084,63 @@ product_id: item.id,
         fontFamily: 'Tahoma, Arial, sans-serif',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          minHeight: '100vh',
-          flexDirection: 'row',
-        }}
-      >
+      <div style={{ display: 'flex', minHeight: '100vh' }}>
         <aside
-className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
+          className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
           style={{
-            width: 235,
+            width: 245,
             flexShrink: 0,
             background: C.navy,
             color: '#fff',
-            padding: 18,
+            padding: 20,
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
           }}
         >
-          <div
-            style={{
-              fontSize: 21,
-              fontWeight: 900,
-              letterSpacing: 1,
-              padding: '12px 8px',
-            }}
-          >
-            NOVA <span style={{ color: '#00d4aa' }}>ELITE</span>
-          </div>
+          <h2 style={{ margin: '10px 0 4px', letterSpacing: 1 }}>
+            NOVA <span style={{ color: C.green }}>ELITE</span>
+          </h2>
 
-          <div
-            style={{
-              fontSize: 10,
-              color: '#b8bfd2',
-              padding: '0 8px 22px',
-              letterSpacing: 1,
-            }}
-          >
+          <p style={{ color: '#b8bfd2', fontSize: 11 }}>
             BUSINESS MANAGEMENT
-          </div>
+          </p>
 
           <div
             style={{
-              padding: 12,
+              padding: 13,
               background: 'rgba(255,255,255,0.08)',
-              borderRadius: 10,
-              marginBottom: 18,
-              fontSize: 13,
+              borderRadius: 12,
+              margin: '18px 0',
             }}
           >
-            {organization.name || 'کسب‌وکار من'}
+            <div style={{ fontSize: 13, fontWeight: 700 }}>
+              {organization.name}
+            </div>
+            <div style={{ fontSize: 11, color: '#b8bfd2', marginTop: 5 }}>
+              پنل مدیریت کسب‌وکار
+            </div>
           </div>
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
             {navigation.map(item => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  clearNotice();
-                  setPage(item.id);  
+                  setPage(item.id);
                   setIsMobileMenuOpen(false);
                 }}
                 style={{
                   border: 0,
-                  borderRadius: 9,
-                  padding: '12px 10px',
+                  borderRadius: 10,
+                  padding: '13px 12px',
                   textAlign: 'right',
                   cursor: 'pointer',
-                  background:
-                    page === item.id
-                      ? C.purple
-                      : 'transparent',
+                  background: page === item.id ? C.purple : 'transparent',
                   color: '#fff',
-                  fontSize: 13,
-                  fontWeight: page === item.id ? 800 : 500,
+                  fontSize: 14,
+                  fontWeight: 700,
                 }}
               >
                 <span style={{ marginLeft: 10 }}>{item.icon}</span>
@@ -2535,87 +2149,52 @@ className={isMobileMenuOpen ? 'nova-sidebar nova-sidebar-open' : 'nova-sidebar'}
             ))}
           </nav>
 
-          <div style={{ flex: 1 }} />
-
           <button
             type="button"
             onClick={logout}
-            style={{
-              ...secondary,
-              background: 'rgba(255,255,255,0.08)',
-              color: '#fff',
-              borderColor: 'rgba(255,255,255,0.15)',
-              marginTop: 20,
-            }}
+            style={{ ...primary, marginTop: 'auto' }}
           >
             خروج از حساب
           </button>
         </aside>
 
-        <main
-        className="nova-main"
-          style={{
-            flex: 1,
-            minWidth: 0,
-            padding: 24,
-            boxSizing: 'border-box',
-          }}
-        >
+        <main style={{ flex: 1, minWidth: 0, padding: 22 }}>
           <header
             style={{
-              background: '#fff',
-              border: `1px solid ${C.border}`,
-              borderRadius: 14,
-              padding: '14px 18px',
-              marginBottom: 22,
+              ...card,
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              gap: 12,
               flexWrap: 'wrap',
+              gap: 12,
             }}
           >
-            <div> 
-            <button
-             type="button"
-            className="nova-menu-toggle"
-             aria-label="باز کردن منو"
-           onClick={() => setIsMobileMenuOpen(open => !      open)}
->
-  ☰
-</button>
-              <strong style={{ color: C.navy }}>
-                خوش آمدید به NOVA BUSINESS ELITE
-              </strong>
-              <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
-                {user?.email}
-              </div>
+            <div>
+              <h2 style={{ margin: 0, color: C.navy }}>
+                پنل مدیریت NOVA
+              </h2>
+              <p style={{ marginBottom: 0, color: C.muted, fontSize: 13 }}>
+                مدیریت یکپارچه کسب‌وکار شما
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => user?.id && loadData(user.id)}
-              disabled={busy}
-              style={secondary}
-            >
-              {busy ? 'در حال بروزرسانی...' : 'بروزرسانی اطلاعات'}
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span style={{ fontSize: 12 }}>{user.email}</span>
+              <button
+                type="button"
+                className="nova-menu-toggle"
+                onClick={() => setIsMobileMenuOpen(open => !open)}
+              >
+                ☰
+              </button>
+            </div>
           </header>
 
           {noticeArea()}
 
-          {sectionContent()}
-
-          <footer
-            style={{
-              textAlign: 'center',
-              color: C.muted,
-              fontSize: 11,
-              padding: '25px 0 10px',
-            }}
-          >
-            NOVA BUSINESS ELITE · Business Management Platform
-          </footer>
+          <section style={{ marginTop: 20 }}>
+            {sectionContent()}
+          </section>
         </main>
       </div>
     </div>
