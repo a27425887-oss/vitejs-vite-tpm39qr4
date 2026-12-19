@@ -1,4 +1,5 @@
 
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
 import { supabase } from './supabase'; 
@@ -2333,7 +2334,7 @@ product_id: item.id,
           )}
 
           <div style={card}>
-            <form onSubmit={saveProfile}>
+          
               <Field
                 label="نام کسب‌وکار"
                 value={businessName}
