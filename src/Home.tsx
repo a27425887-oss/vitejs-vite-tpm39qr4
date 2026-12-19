@@ -122,7 +122,9 @@ export default function Home({
           cursor:pointer;
           font-size:14px;
           font-family:inherit;
+          transition:.2s;
         }
+        .nova-btn:hover {transform:translateY(-2px)}
         .nova-primary {background:#7654e8;color:white}
         .nova-outline {
           background:white;
@@ -365,14 +367,12 @@ export default function Home({
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              gap: 10,
-              flexWrap: 'wrap',
-              marginBottom: 25
-            }}
-          >
+          <div style={{
+            display:'flex',
+            gap:10,
+            flexWrap:'wrap',
+            marginBottom:25
+          }}>
             {categories.map(category => (
               <button
                 key={category}
@@ -424,17 +424,17 @@ export default function Home({
                     </div>
 
                     <div className="nova-stock">
-  موجودی: {Number(product.stock).toLocaleString('fa-IR')}
-</div>
+                      موجودی: {Number(product.stock).toLocaleString('fa-IR')}
+                    </div>
 
-<button
-  type="button"
-  className="nova-btn nova-primary"
-  style={{ width: '100%', marginTop: 14 }}
-  onClick={onLogin}
->
-  ورود برای خرید
-</button>
+                    <button
+                      type="button"
+                      className="nova-btn nova-primary"
+                      style={{width:'100%',marginTop:14}}
+                      onClick={onLogin}
+                    >
+                      ورود برای خرید
+                    </button>
                   </div>
                 </article>
               ))}
@@ -475,7 +475,7 @@ export default function Home({
             <div className="nova-actions">
               <button
                 className="nova-btn"
-                style={{ background: 'white', color: '#7654e8' }}
+                style={{background:'white',color:'#7654e8'}}
                 onClick={onBuyerSignup}
               >
                 ثبت‌نام خریدار
@@ -484,9 +484,9 @@ export default function Home({
               <button
                 className="nova-btn"
                 style={{
-                  background: '#ffffff20',
-                  color: 'white',
-                  border: '1px solid #ffffff70'
+                  background:'#ffffff20',
+                  color:'white',
+                  border:'1px solid #ffffff70'
                 }}
                 onClick={onSellerSignup}
               >
