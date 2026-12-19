@@ -310,16 +310,15 @@ if (customerResult.error) throw customerResult.error;
 if (productResult.error) throw productResult.error;
 if (orderResult.error) throw orderResult.error;
 if (branchResult.error) throw branchResult.error;
-if (invoiceResult.error) throw invoiceResult.error;
-if (incomeResult.error) throw incomeResult.error;
-if (expenseResult.error) throw expenseResult.error;
 
 setCustomers(customerResult.data || []);
 setProducts(productResult.data || []);
 setOrders(orderResult.data || []);
 setBranches(branchResult.data || []);
-setInvoices(invoiceResult.data || []);
-setFinancialIncome(incomeResult.data || []);
+
+setInvoices(invoiceResult.error ? [] : invoiceResult.data || []);
+setFinancialIncome(incomeResult.error ? [] : incomeResult.data || []);
+setFinancialExpenses(expenseResult.error ? [] : expenseResult.data || []);
 setFinancialExpenses(expenseResult.data || []);
     } catch (reason) {
       showError(reason);
