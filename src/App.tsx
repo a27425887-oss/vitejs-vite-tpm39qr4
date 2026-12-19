@@ -2335,7 +2335,7 @@ product_id: item.id,
           )}
 
           <div style={card}>
-          
+          <form onSubmit={saveProfile}>
               <Field
                 label="نام کسب‌وکار"
                 value={businessName}
