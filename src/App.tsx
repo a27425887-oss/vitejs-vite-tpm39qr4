@@ -2165,27 +2165,108 @@ setMessage('سفارش شما ثبت شد.');
         </>
       );
     }
+                   if (page === 'profile') {
+      return (
+        <>
+          {pageTitle('پروفایل کسب‌وکار', 'مدیریت اطلاعات و هویت تجاری شما')}
+
+          <div style={{
+            ...card,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 22,
+            flexWrap: 'wrap',
+            padding: 25,
+          }}>
+            <div style={{
+              width: 105,
+              height: 105,
+              borderRadius: '50%',
+              overflow: 'hidden',
+              background: C.purple,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
+              fontSize: 25,
+              fontWeight: 800,
+              flexShrink: 0,
+            }}>
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt="تصویر پروفایل"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              ) : 'NOVA'}
+            </div>
+
+            <div style={{ flex: 1, minWidth: 180 }}>
+              <h2 style={{ margin: '0 0 8px', color: C.navy }}>
+                {businessName || organization.name}
+              </h2>
+              <p style={{ color: C.muted, margin: '0 0 15px', fontSize: 13 }}>
+                پروفایل رسمی کسب‌وکار شما
+              </p>
+
+              <label style={{
+                display: 'inline-block',
+                padding: '10px 17px',
+                borderRadius: 9,
+                background: C.purple,
+                color: '#fff',
+                cursor: 'pointer',
+                fontSize: 13,
+              }}>
+                {uploadingAvatar ? 'در حال بارگذاری...' : 'تغییر تصویر پروفایل'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingAvatar}
+                  style={{ display: 'none' }}
+                  onChange={event => {
+                    const file = event.target.files?.[0];
+                    if (file) uploadAvatar(file);
+                    event.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>
+              اطلاعات کسب‌وکار
+            </h3>
+
+            <form onSubmit={saveProfile}>
+              <Field
+                label="نام کسب‌وکار"
                 value={businessName}
                 onChange={setBusinessName}
                 placeholder="نام کسب‌وکار"
               />
 
               <button type="submit" disabled={busy} style={primary}>
-                ذخیره تغییرات
+                {busy ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
               </button>
             </form>
           </div>
 
           <div style={card}>
-            <h3 style={{ color: C.navy }}>اطلاعات حساب</h3>
-            <p>ایمیل: {user.email}</p>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>
+              اطلاعات حساب کاربری
+            </h3>
+            <p>ایمیل حساب: {user.email}</p>
             <p>نام کسب‌وکار: {organization.name}</p>
-            <p>شناسه کسب‌وکار: {organization.id}</p>
+            <p style={{ fontSize: 12, color: C.muted, direction: 'ltr' }}>
+              شناسه: {organization.id}
+            </p>
+            <badge color="success">حساب فعال</badge>
           </div>
         </>
       );
     }
-
     return emptyState('بخش موردنظر پیدا نشد.');
   }
 
