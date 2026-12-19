@@ -1699,6 +1699,21 @@ product_id: item.id,
           {noticeArea()}
 
           <form onSubmit={createOrganization}>
+  <Field
+    label="نام کسب‌وکار"
+    value={businessName}
+    onChange={setBusinessName}
+    placeholder="مثلاً فروشگاه نووا"
+  />
+
+  <button
+    type="submit"
+    disabled={busy}
+    style={{ ...primary, width: '100%' }}
+  >
+    {busy ? 'در حال ایجاد...' : 'ایجاد فضای کسب‌وکار'}
+  </button>
+</form>
 <div style={{ textAlign: 'center', marginBottom: 24 }}>
   <div style={{
     width: 110,
