@@ -500,7 +500,7 @@ async function updateOrderStatus(record: Row, status: string) {
     setBusy(false);
   }
 }
-  async function logout() {async function addInvoice(event: FormEvent) {
+ async function addInvoice(event: FormEvent) {
   event.preventDefault();
 
   if (!organization?.id || !invoiceAmount || Number(invoiceAmount) <= 0) {
