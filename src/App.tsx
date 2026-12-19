@@ -596,7 +596,7 @@ async function addExpense(event: FormEvent) {
     setBusy(false);
   }
 }
-async function addInvoice(event: FormEvent) {
+async function logout() {
     setBusy(true);
     await supabase.auth.signOut();
     setSession(null);
