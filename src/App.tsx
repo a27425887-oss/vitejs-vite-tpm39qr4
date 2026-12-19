@@ -1697,6 +1697,8 @@ product_id: item.id,
           </p>
 
           {noticeArea()}
+
+          <form onSubmit={createOrganization}>
 <div style={{ textAlign: 'center', marginBottom: 24 }}>
   <div style={{
     width: 110,
@@ -1713,8 +1715,11 @@ product_id: item.id,
     fontWeight: 800
   }}>
     {avatarUrl ? (
-      <img src={avatarUrl} alt="تصویر پروفایل"
-        style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <img
+        src={avatarUrl}
+        alt="تصویر پروفایل"
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      />
     ) : 'NOVA'}
   </div>
 
@@ -1740,7 +1745,6 @@ product_id: item.id,
     />
   </label>
 </div>
-          <form onSubmit={createOrganization}>
             <Field
               label="نام کسب‌وکار"
               value={businessName}
