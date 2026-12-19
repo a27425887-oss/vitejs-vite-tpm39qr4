@@ -1676,17 +1676,113 @@ product_id: item.id,
 
 
   if (!organization) {
-    return (
-      <div
-        dir="rtl"
-        style={{
-          minHeight: '100vh',
-          background: C.bg,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 18,
-        }}
+  return (
+    <div
+      dir="rtl"
+      style={{
+        minHeight: '100vh',
+        background: C.bg,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 18,
+      }}
+    >
+      <div style={{ ...card, width: '100%', maxWidth: 460 }}>
+        <h1 style={{ color: C.navy }}>NOVA BUSINESS ELITE</h1>
+
+        <p style={{ color: C.muted, lineHeight: 1.9 }}>
+          برای شروع مدیریت کسب‌وکار، فضای کاری خود را ایجاد کنید.
+        </p>
+
+        {noticeArea()}
+
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <div
+            style={{
+              width: 110,
+              height: 110,
+              borderRadius: '50%',
+              overflow: 'hidden',
+              margin: '0 auto 12px',
+              background: '#7C5CFC',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'white',
+              fontSize: 28,
+              fontWeight: 800,
+            }}
+          >
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="تصویر پروفایل"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+              />
+            ) : (
+              'NOVA'
+            )}
+          </div>
+
+          <label
+            style={{
+              display: 'inline-block',
+              padding: '10px 18px',
+              background: '#7C5CFC',
+              color: 'white',
+              borderRadius: 10,
+              cursor: 'pointer',
+            }}
+          >
+            {uploadingAvatar ? 'در حال بارگذاری...' : 'انتخاب عکس از گالری'}
+
+            <input
+              type="file"
+              accept="image/*"
+              disabled={uploadingAvatar}
+              style={{ display: 'none' }}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) uploadAvatar(file);
+                event.target.value = '';
+              }}
+            />
+          </label>
+        </div>
+
+        <form onSubmit={createOrganization}>
+          <Field
+            label="نام کسب‌وکار"
+            value={businessName}
+            onChange={setBusinessName}
+            placeholder="مثلاً فروشگاه نووا"
+          />
+
+          <button
+            type="submit"
+            disabled={busy}
+            style={{ ...primary, width: '100%' }}
+          >
+            {busy ? 'در حال ایجاد...' : 'ایجاد فضای کسب‌وکار'}
+          </button>
+        </form>
+
+        <button
+          type="button"
+          onClick={logout}
+          style={{ ...linkStyle, marginTop: 15 }}
+        >
+          خروج از حساب
+        </button>
+      </div>
+    </div>
+  );
+}
       >
         <div style={{ ...card, width: '100%', maxWidth: 460 }}>
           <h1 style={{ color: C.navy }}>NOVA BUSINESS ELITE</h1>
