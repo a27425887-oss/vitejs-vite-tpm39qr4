@@ -1609,7 +1609,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
         ))}
         <h3>
           مجموع: {money(cart.reduce((sum, item) => sum + Number(item.price || 0), 0))}
-        </h3
+       </h3>
 
 <button
   type="button"
