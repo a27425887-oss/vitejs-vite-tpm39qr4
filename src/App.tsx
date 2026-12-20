@@ -1847,28 +1847,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
     { id: 'profile', label: 'پروفایل', icon: '◎' },
     { id: 'settings', label: 'تنظیمات', icon: '⚙' },
   ];
-  placeholder="مثلاً 250000"
-    />
-
-    <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
-      وضعیت سفارش
-      <select
-        style={inputStyle}
-        value={orderStatus}
-        onChange={event => setOrderStatus(event.target.value)}
-      >
-        <option value="pending">در انتظار بررسی</option>
-        <option value="processing">در حال پردازش</option>
-        <option value="completed">تکمیل‌شده</option>
-        <option value="cancelled">لغوشده</option>
-      </select>
-    </label>
-
-    <button type="submit" disabled={busy} style={primary}>
-      ثبت سفارش جدید
-    </button>
-  </form>
-</div>
+  
 
           <div style={card}>
             <h3 style={{ marginTop: 0, color: C.navy }}>
