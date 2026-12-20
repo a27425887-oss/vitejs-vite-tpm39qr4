@@ -1609,45 +1609,77 @@ if (user?.user_metadata?.account_type === 'buyer') {
         ))}
         <h3>
           مجموع: {money(cart.reduce((sum, item) => sum + Number(item.price || 0), 0))}
-        </h3>
+        </h3
+
 <button
   type="button"
   disabled={busy || cart.length === 0}
   onClick={async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setError('ابتدا وارد حساب خریدار شوید.');
+      return;
+    }
 
     setBusy(true);
     clearNotice();
 
     try {
-      for (const item of cart) {
-        const { error } = await supabase.from('orders').insert({
-          user_id: user.id,
-buyer_user_id: user.id,
-organization_id: item.organization_id,
-product_id: item.id,
-          product_name: item.name,
-          quantity: 1,
-          total: Number(item.price || 0),
-          total_amount: Number(item.price || 0),
-          status: 'pending',
-        });
+      const organizationIds = [
+        ...new Set(
+          cart
+            .map(item => item.organization_id)
+            .filter(Boolean)
+        )
+      ];
 
-        if (error) throw error;
+      if (organizationIds.length !== 1) {
+        throw new Error(
+          'برای ثبت سفارش، محصولات یک فروشگاه را انتخاب کنید.'
+        );
       }
+
+      const quantities = new Map<string, number>();
+
+      for (const item of cart) {
+        quantities.set(
+          item.id,
+          (quantities.get(item.id) || 0) + 1
+        );
+      }
+
+      const items = Array.from(
+        quantities,
+        ([product_id, quantity]) => ({
+          product_id,
+          quantity
+        })
+      );
+
+      const { error: checkoutError } = await supabase.rpc(
+        'nova_checkout',
+        {
+          p_organization_id: organizationIds[0],
+          p_items: items
+        }
+      );
+
+      if (checkoutError) throw checkoutError;
 
       setCart([]);
 
-const { data: refreshedOrders, error: refreshError } = await supabase
-  .from('orders')
-  .select('id, product_name, quantity, total_amount, status, created_at')
-  .eq('buyer_user_id', user.id)
-  .order('created_at', { ascending: false });
+      const { data: refreshedOrders, error: refreshError } =
+        await supabase
+          .from('orders')
+          .select(
+            'id, product_name, quantity, total_amount, status, created_at'
+          )
+          .eq('buyer_user_id', user.id)
+          .order('created_at', { ascending: false });
 
-if (refreshError) throw refreshError;
+      if (refreshError) throw refreshError;
 
-setBuyerOrders(refreshedOrders || []);
-setMessage('سفارش شما ثبت شد.');
+      setBuyerOrders(refreshedOrders || []);
+      setMessage('سفارش شما با موفقیت ثبت شد.');
     } catch (reason) {
       showError(reason);
     } finally {
@@ -1658,6 +1690,7 @@ setMessage('سفارش شما ثبت شد.');
 >
   {busy ? 'در حال ثبت...' : 'ثبت سفارش'}
 </button>
+
       </>
     )}
   </div>
