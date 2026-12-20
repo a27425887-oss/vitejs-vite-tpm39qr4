@@ -1849,66 +1849,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
   ];
   
 
-          <div style={card}>
-            <h3 style={{ marginTop: 0, color: C.navy }}>
-              فهرست سفارش‌ها
-            </h3>
-
-            {orders.length === 0 ? (
-              emptyState('هنوز سفارشی ثبت نشده است.')
-            ) : (
-              orders.map(record => (
-                <div
-                  key={record.id}
-                  style={{
-                    borderBottom: `1px solid ${C.border}`,
-                    padding: '14px 0',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <div>
-                    <strong>سفارش {String(record.id).slice(0, 8)}</strong>
-                    <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
-                      {new Date(record.created_at).toLocaleDateString('fa-IR')}
-                    </div>
-                    <div style={{ color: C.green, fontWeight: 700, marginTop: 5 }}>
-                      {money(record.total_amount ?? record.total ?? record.amount)}
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
-                    <select
-                      style={{ ...inputStyle, width: 145, margin: 0 }}
-                      value={record.status || 'pending'}
-                      onChange={event =>
-                        updateOrderStatus(record, event.target.value)
-                      }
-                    >
-                      <option value="pending">در انتظار بررسی</option>
-                      <option value="processing">در حال پردازش</option>
-                      <option value="completed">تکمیل‌شده</option>
-                      <option value="cancelled">لغوشده</option>
-                    </select>
-
-                    <button
-                      type="button"
-                      style={secondary}
-                      onClick={() => deleteOrder(record)}
-                    >
-                      حذف
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </>
-      );
-    }
+       
 
     if (page === 'financial') {
       return (
