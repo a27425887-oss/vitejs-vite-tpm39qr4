@@ -2118,7 +2118,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
             <p style={{ fontSize: 12, color: C.muted, direction: 'ltr' }}>
               شناسه: {organization?.id}
             </p>
-            <badge color="success">حساب فعال</badge>
+            <span style={{ color: '#16a34a', fontWeight: 700 }}>حساب فعال</span>
           </div>
         </>
       );
