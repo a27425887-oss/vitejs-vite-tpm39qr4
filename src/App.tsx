@@ -2114,7 +2114,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
               اطلاعات حساب کاربری
             </h3>
             <p>ایمیل حساب: {user.email}</p>
-            <p>نام کسب‌وکار: {organization.name}</p>
+            <p>نام کسب‌وکار: {organization?.name}</p>
             <p style={{ fontSize: 12, color: C.muted, direction: 'ltr' }}>
               شناسه: {organization.id}
             </p>
