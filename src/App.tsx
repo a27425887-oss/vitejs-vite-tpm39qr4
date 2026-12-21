@@ -1849,7 +1849,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
   ];
   
 
-       
+   function sectionContent() {    
 
     if (page === 'financial') {
       return (
