@@ -2059,7 +2059,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
 
             <div style={{ flex: 1, minWidth: 180 }}>
               <h2 style={{ margin: '0 0 8px', color: C.navy }}>
-                {businessName || organization.name}
+                {businessName ||organization?.name }
               </h2>
               <p style={{ color: C.muted, margin: '0 0 15px', fontSize: 13 }}>
                 پروفایل رسمی کسب‌وکار شما
