@@ -2116,7 +2116,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
             <p>ایمیل حساب: {user.email}</p>
             <p>نام کسب‌وکار: {organization?.name}</p>
             <p style={{ fontSize: 12, color: C.muted, direction: 'ltr' }}>
-              شناسه: {organization.id}
+              شناسه: {organization?.id}
             </p>
             <badge color="success">حساب فعال</badge>
           </div>
