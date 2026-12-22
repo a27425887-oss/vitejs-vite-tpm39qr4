@@ -1838,8 +1838,113 @@ if (user?.user_metadata?.account_type === 'buyer') {
   </div>
 )}
           {buyerTab === 'پروفایل' && (
-            <p>ایمیل حساب: {user.email}</p>
-          )}
+  <div style={{ maxWidth: 850 }}>
+    <div style={{
+      ...card,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 20,
+      flexWrap: 'wrap',
+    }}>
+      <div style={{
+        width: 100,
+        height: 100,
+        borderRadius: '50%',
+        overflow: 'hidden',
+        background: C.purple,
+        color: '#fff',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 25,
+        fontWeight: 800,
+      }}>
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt="تصویر پروفایل"
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        ) : (
+          (buyerFullName || 'NOVA').slice(0, 2)
+        )}
+      </div>
+
+      <div style={{ flex: 1 }}>
+        <h2 style={{ margin: '0 0 8px', color: C.navy }}>
+          {buyerFullName || 'پروفایل خریدار'}
+        </h2>
+        <p style={{ color: C.muted, fontSize: 13 }}>
+          مدیریت اطلاعات حساب کاربری
+        </p>
+
+        <label style={{
+          display: 'inline-block',
+          padding: '10px 16px',
+          background: C.purple,
+          color: '#fff',
+          borderRadius: 10,
+          cursor: 'pointer',
+        }}>
+          {uploadingAvatar ? 'در حال بارگذاری...' : 'تغییر تصویر پروفایل'}
+          <input
+            type="file"
+            accept="image/*"
+            disabled={uploadingAvatar}
+            style={{ display: 'none' }}
+            onChange={event => {
+              const file = event.target.files?.[0];
+              if (file) uploadAvatar(file);
+              event.target.value = '';
+            }}
+          />
+        </label>
+      </div>
+    </div>
+
+    <div style={card}>
+      <h3 style={{ color: C.navy, marginTop: 0 }}>
+        اطلاعات شخصی
+      </h3>
+
+      <form onSubmit={saveBuyerProfile}>
+        <Field
+          label="نام و نام خانوادگی"
+          value={buyerFullName}
+          onChange={setBuyerFullName}
+          placeholder="نام کامل خود را وارد کنید"
+        />
+
+        <Field
+          label="شماره تماس"
+          value={buyerPhone}
+          onChange={setBuyerPhone}
+          placeholder="شماره موبایل"
+          type="tel"
+        />
+
+        <Field
+          label="ایمیل حساب"
+          value={user.email || ''}
+          onChange={() => {}}
+          type="email"
+        />
+
+        <button type="submit" disabled={busy} style={primary}>
+          {busy ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
+        </button>
+      </form>
+    </div>
+
+    <div style={card}>
+      <h3 style={{ color: C.navy, marginTop: 0 }}>
+        وضعیت حساب
+      </h3>
+      <p>نوع حساب: خریدار</p>
+      <p>وضعیت: فعال</p>
+    </div>
+  </div>
+)}
           {buyerTab === 'تنظیمات' && (
             <p>تنظیمات حساب خریدار</p>
           )}
