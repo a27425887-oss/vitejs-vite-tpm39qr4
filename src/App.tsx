@@ -997,6 +997,31 @@ async function saveProfile(event: FormEvent) {
     setBusy(false);
   }
 }
+async function saveBuyerProfile(event: FormEvent) {
+  event.preventDefault();
+
+  if (!user?.id) return;
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error: updateError } = await supabase.auth.updateUser({
+      data: {
+        full_name: buyerFullName.trim(),
+        phone: buyerPhone.trim(),
+      },
+    });
+
+    if (updateError) throw updateError;
+
+    setMessage('اطلاعات پروفایل با موفقیت ذخیره شد.');
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
   async function toggleProduct(record: Row) {
     if (!user?.id || !organization?.id) return;
 
