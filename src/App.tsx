@@ -146,6 +146,13 @@ const [error, setError] = useState('');
   const [organization, setOrganization] = useState<Row | null>(null);
 
   const [businessName, setBusinessName] = useState('');
+const [sellerPhone, setSellerPhone] = useState('');
+const [sellerAddress, setSellerAddress] = useState('');
+const [sellerNationalCode, setSellerNationalCode] = useState('');
+const [sellerIban, setSellerIban] = useState('');
+const [sellerAccountNumber, setSellerAccountNumber] = useState('');
+const [sellerAccountHolder, setSellerAccountHolder] = useState('');
+const [sellerVerificationStatus, setSellerVerificationStatus] = useState('pending');
 const [avatarUrl, setAvatarUrl] = useState('');
 const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [customers, setCustomers] = useState<Row[]>([]);
