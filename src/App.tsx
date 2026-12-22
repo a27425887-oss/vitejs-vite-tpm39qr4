@@ -1007,7 +1007,37 @@ async function saveProfile(event: FormEvent) {
 
     if (saveError) throw saveError;
 
-    setMessage('اطلاعات کسب‌وکار ذخیره شد.');
+    const { data: existingSeller, error: readError } = await supabase
+      .from('seller_private_profiles')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (readError) throw readError;
+
+    if (existingSeller) {
+      const { error } = await supabase
+        .from('seller_private_profiles')
+        .update({
+          phone: sellerPhone.trim(),
+          address: sellerAddress.trim(),
+        })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+    } else {
+      const { error } = await supabase
+        .from('seller_private_profiles')
+        .insert({
+          user_id: user.id,
+          phone: sellerPhone.trim(),
+          address: sellerAddress.trim(),
+        });
+
+      if (error) throw error;
+    }
+
+    setMessage('اطلاعات پروفایل فروشنده ذخیره شد.');
     await loadData(user.id);
   } catch (reason) {
     showError(reason);
