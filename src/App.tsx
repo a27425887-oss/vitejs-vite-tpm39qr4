@@ -127,6 +127,15 @@ const [showHome, setShowHome] = useState(true);
   const [newPassword, setNewPassword] = useState('');
   const [fullName, setFullName] = useState('');
 const [accountType, setAccountType] = useState<'seller' | 'buyer'>('seller');
+const [buyerFullName, setBuyerFullName] = useState('');
+const [buyerPhone, setBuyerPhone] = useState('');
+
+useEffect(() => {
+  if (user?.id) {
+    setBuyerFullName(user.user_metadata?.full_name || '');
+    setBuyerPhone(user.user_metadata?.phone || '');
+  }
+}, [user?.id]);
 const [buyerTab, setBuyerTab] = useState('خانه');
 const [page, setPage] = useState<Page>('dashboard');
 const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
