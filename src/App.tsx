@@ -2111,7 +2111,11 @@ if (user?.user_metadata?.account_type === 'buyer') {
 
         <form onSubmit={createOrganization}>
           <Field
-            label="نام کسب‌وکار"
+            label="نام کسب‌وکار
+            value={businessName}
+            onChange={setBusinessName}
+            placeholder="مثلاً فروشگاه نووا"
+          />
 <Field
   label="شماره تماس"
   value={sellerPhone}
@@ -2124,10 +2128,6 @@ if (user?.user_metadata?.account_type === 'buyer') {
   onChange={setSellerAddress}
   placeholder="نشانی فروشگاه"
 />
-            value={businessName}
-            onChange={setBusinessName}
-            placeholder="مثلاً فروشگاه نووا"
-          />
 
           <button
             type="submit"
