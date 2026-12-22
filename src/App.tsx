@@ -1811,6 +1811,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
   </div>
 )}
 
+  {buyerTab === 'سفارش‌های من' && (
   <div>
     <h2>سفارش‌های من</h2>
     {buyerOrders.length === 0 ? (
