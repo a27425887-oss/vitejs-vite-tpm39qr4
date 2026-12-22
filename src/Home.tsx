@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
 
 type HomeProps = {
@@ -16,11 +16,28 @@ type Product = {
   stock: number;
 };
 
+type SortMode = 'newest' | 'price-low' | 'price-high' | 'name';
+
 const features = [
-  ['◈', 'مدیریت هوشمند', 'مشتریان، سفارش‌ها و محصولات را یکجا مدیریت کنید.'],
-  ['↗', 'رشد کسب‌وکار', 'عملکرد فروش و گزارش‌های کسب‌وکار را بررسی کنید.'],
-  ['◇', 'فروشگاه آنلاین', 'محصولات خود را به مشتریان معرفی کنید.']
+  {
+    icon: '◈',
+    title: 'مدیریت هوشمند',
+    description: 'مشتریان، سفارش‌ها و محصولات را در یک فضای یکپارچه مدیریت کنید.'
+  },
+  {
+    icon: '↗',
+    title: 'رشد کسب‌وکار',
+    description: 'عملکرد فروش و فعالیت‌های کسب‌وکار خود را بررسی کنید.'
+  },
+  {
+    icon: '◇',
+    title: 'فروشگاه آنلاین',
+    description: 'محصولات خود را به مشتریان معرفی و فروش آنلاین را مدیریت کنید.'
+  }
 ];
+
+const formatPrice = (price: number | string) =>
+  Number(price || 0).toLocaleString('fa-IR');
 
 export default function Home({
   onLogin,
@@ -29,89 +46,118 @@ export default function Home({
 }: HomeProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('همه');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<SortMode>('newest');
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [mobileMenu, setMobileMenu] = useState(false);
 
-  useEffect(() => {
-    let active = true;
+  const loadProducts = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
 
-    async function loadProducts() {
-      setLoading(true);
-      setLoadError('');
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, name, category, price, stock')
+      .eq('is_published', true)
+      .gt('stock', 0)
+      .order('created_at', { ascending: false });
 
-      const { data, error } = await supabase
-        .from('products')
-        .select('id, name, category, price, stock')
-        .eq('is_published', true)
-        .gt('stock', 0)
-        .order('created_at', { ascending: false });
-
-      if (!active) return;
-
-      if (error) {
-        setLoadError('دریافت محصولات با مشکل روبه‌رو شد.');
-        setProducts([]);
-      } else {
-        setProducts((data || []) as Product[]);
-      }
-
-      setLoading(false);
+    if (error) {
+      setLoadError('دریافت محصولات با مشکل روبه‌رو شد. دوباره تلاش کنید.');
+      setProducts([]);
+    } else {
+      setProducts((data || []) as Product[]);
     }
 
-    loadProducts();
-
-    return () => {
-      active = false;
-    };
+    setLoading(false);
   }, []);
 
-  const categories = [
-    'همه',
-    ...Array.from(
-      new Set(
-        products
-          .map(product => product.category?.trim())
-          .filter((category): category is string => Boolean(category))
-      )
-    )
-  ];
+  useEffect(() => {
+    void loadProducts();
+  }, [loadProducts]);
 
-  const visibleProducts = products.filter(product =>
-    selectedCategory === 'همه' ||
-    product.category?.trim() === selectedCategory
+  const categories = useMemo(
+    () => [
+      'همه',
+      ...Array.from(
+        new Set(
+          products
+            .map(product => product.category?.trim())
+            .filter((category): category is string => Boolean(category))
+        )
+      )
+    ],
+    [products]
   );
+
+  const visibleProducts = useMemo(() => {
+    const normalizedSearch = search.trim().toLocaleLowerCase();
+
+    const filtered = products.filter(product => {
+      const matchesCategory =
+        selectedCategory === 'همه' ||
+        product.category?.trim() === selectedCategory;
+
+      const matchesSearch =
+        !normalizedSearch ||
+        product.name.toLocaleLowerCase().includes(normalizedSearch) ||
+        (product.category || '').toLocaleLowerCase().includes(normalizedSearch);
+
+      return matchesCategory && matchesSearch;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sort === 'price-low') {
+        return Number(a.price) - Number(b.price);
+      }
+
+      if (sort === 'price-high') {
+        return Number(b.price) - Number(a.price);
+      }
+
+      if (sort === 'name') {
+        return a.name.localeCompare(b.name, 'fa');
+      }
+
+      return 0;
+    });
+  }, [products, selectedCategory, search, sort]);
 
   return (
     <div dir="rtl" className="nova-home">
       <style>{`
         .nova-home {
-          background:#f8f9fc;
-          color:#182039;
-          font-family:inherit;
           min-height:100vh;
+          background:#f7f8fc;
+          color:#19213a;
+          font-family:inherit;
           overflow:hidden;
         }
         .nova-home * {box-sizing:border-box}
         .nova-wrap {width:min(1160px,92%);margin:auto}
         .nova-header {
-          min-height:76px;
+          min-height:78px;
           display:flex;
           align-items:center;
           justify-content:space-between;
-          gap:16px;
-          border-bottom:1px solid #eceef4;
+          gap:18px;
+          border-bottom:1px solid #e9ebf2;
+          position:relative;
         }
         .nova-logo {
-          font-size:25px;
+          font-size:27px;
           font-weight:900;
           letter-spacing:2px;
           color:#7654e8;
         }
-        .nova-nav {display:flex;align-items:center;gap:25px}
+        .nova-nav {display:flex;align-items:center;gap:27px}
         .nova-nav a {
-          color:#596078;
+          color:#60677d;
           text-decoration:none;
           font-size:14px;
+          font-weight:600;
         }
         .nova-nav a:hover {color:#7654e8}
         .nova-btn {
@@ -140,18 +186,19 @@ export default function Home({
         }
         .nova-kicker {
           color:#7654e8;
-          font-weight:800;
+          font-weight:900;
           font-size:13px;
+          letter-spacing:1px;
         }
         .nova-hero h1 {
           font-size:clamp(34px,5vw,57px);
-          line-height:1.35;
+          line-height:1.4;
           margin:15px 0;
         }
         .nova-hero h1 span {color:#7654e8}
         .nova-hero p {
           color:#747b90;
-          line-height:2;
+          line-height:2.1;
           font-size:16px;
           max-width:520px;
         }
@@ -182,6 +229,33 @@ export default function Home({
           font-size:14px;
           line-height:1.9;
         }
+        .nova-toolbar {
+          display:grid;
+          grid-template-columns:minmax(0,1fr) 190px;
+          gap:12px;
+          margin-bottom:20px;
+        }
+        .nova-search,.nova-sort {
+          width:100%;
+          min-width:0;
+          border:1px solid #e5e6ef;
+          border-radius:12px;
+          background:white;
+          padding:13px 15px;
+          color:#20243a;
+          font:inherit;
+          outline:none;
+        }
+        .nova-search:focus,.nova-sort:focus {
+          border-color:#7654e8;
+          box-shadow:0 0 0 3px #7654e818;
+        }
+        .nova-categories {
+          display:flex;
+          gap:9px;
+          flex-wrap:wrap;
+          margin-bottom:24px;
+        }
         .nova-grid {
           display:grid;
           grid-template-columns:repeat(4,minmax(0,1fr));
@@ -199,12 +273,12 @@ export default function Home({
           box-shadow:0 14px 35px #1c234010;
         }
         .nova-product-image {
-          height:180px;
+          height:175px;
           display:grid;
           place-items:center;
           background:linear-gradient(135deg,#f0ecff,#e5faf5);
           color:#7654e8;
-          font-size:42px;
+          font-size:48px;
         }
         .nova-product-info {padding:16px}
         .nova-product-info small {color:#8b8fa1}
@@ -215,8 +289,8 @@ export default function Home({
         }
         .nova-price {
           color:#7654e8;
-          font-weight:800;
-          font-size:14px;
+          font-weight:900;
+          font-size:15px;
         }
         .nova-stock {
           color:#777d91;
@@ -280,8 +354,60 @@ export default function Home({
           color:#858ba0;
           font-size:13px;
         }
+        .nova-modal-backdrop {
+          position:fixed;
+          inset:0;
+          z-index:20;
+          background:#11162999;
+          display:grid;
+          place-items:center;
+          padding:18px;
+        }
+        .nova-modal {
+          width:min(440px,100%);
+          background:white;
+          border-radius:22px;
+          padding:25px;
+          box-shadow:0 25px 80px #11162940;
+        }
+        .nova-modal-top {
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:12px;
+        }
+        .nova-close {
+          border:0;
+          background:#f1effa;
+          color:#7654e8;
+          border-radius:10px;
+          padding:8px 12px;
+          font-size:18px;
+          cursor:pointer;
+        }
+        .nova-mobile-toggle {display:none}
         @media(max-width:800px) {
           .nova-nav {display:none}
+          .nova-mobile-toggle {display:block}
+          .nova-mobile-nav {
+            position:absolute;
+            top:70px;
+            right:0;
+            left:0;
+            z-index:10;
+            padding:15px;
+            border:1px solid #eceef4;
+            border-radius:15px;
+            background:white;
+            box-shadow:0 12px 30px #1c234018;
+            display:grid;
+            gap:14px;
+          }
+          .nova-mobile-nav a {
+            color:#596078;
+            text-decoration:none;
+            padding:8px;
+          }
           .nova-hero {
             grid-template-columns:1fr;
             padding:45px 0;
@@ -294,13 +420,15 @@ export default function Home({
             flex-direction:column;
           }
         }
-        @media(max-width:420px) {
+        @media(max-width:480px) {
+          .nova-toolbar {grid-template-columns:1fr}
           .nova-grid {gap:10px}
-          .nova-product-image {height:135px}
+          .nova-product-image {height:130px}
           .nova-product-info {padding:11px}
           .nova-product-info h3 {font-size:14px}
           .nova-hero h1 {font-size:34px}
           .nova-btn {padding:11px 13px}
+          .nova-cta {padding:24px}
         }
       `}</style>
 
@@ -309,14 +437,32 @@ export default function Home({
 
         <nav className="nova-nav">
           <a href="#home">خانه</a>
-          <a href="#products">محصولات</a>
+          <a href="#products">فروشگاه</a>
           <a href="#features">امکانات</a>
           <a href="#plans">شروع فعالیت</a>
         </nav>
 
-        <button className="nova-btn nova-outline" onClick={onLogin}>
-          ورود
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            className="nova-btn nova-outline nova-mobile-toggle"
+            onClick={() => setMobileMenu(value => !value)}
+            aria-label="باز کردن منو"
+          >
+            ☰
+          </button>
+          <button className="nova-btn nova-outline" onClick={onLogin}>
+            ورود
+          </button>
+        </div>
+
+        {mobileMenu && (
+          <nav className="nova-mobile-nav">
+            <a href="#home" onClick={() => setMobileMenu(false)}>خانه</a>
+            <a href="#products" onClick={() => setMobileMenu(false)}>فروشگاه</a>
+            <a href="#features" onClick={() => setMobileMenu(false)}>امکانات</a>
+            <a href="#plans" onClick={() => setMobileMenu(false)}>شروع فعالیت</a>
+          </nav>
+        )}
       </header>
 
       <main>
@@ -329,22 +475,15 @@ export default function Home({
               <span>آینده‌ای متفاوت</span>
             </h1>
             <p>
-              فضایی یکپارچه برای کشف فروشگاه‌ها، خرید محصولات و مدیریت حرفه‌ای
+              فضایی یکپارچه برای کشف فروشگاه‌ها، مشاهده محصولات و مدیریت حرفه‌ای
               کسب‌وکار شما.
             </p>
 
             <div className="nova-actions">
-              <button
-                className="nova-btn nova-primary"
-                onClick={onBuyerSignup}
-              >
+              <button className="nova-btn nova-primary" onClick={onBuyerSignup}>
                 ثبت‌نام به‌عنوان خریدار
               </button>
-
-              <button
-                className="nova-btn nova-outline"
-                onClick={onSellerSignup}
-              >
+              <button className="nova-btn nova-outline" onClick={onSellerSignup}>
                 شروع فروشندگی
               </button>
             </div>
@@ -362,17 +501,41 @@ export default function Home({
             <div>
               <h2>فروشگاه NOVA</h2>
               <div className="nova-muted">
-                محصولات منتشرشده فروشندگان را مشاهده کنید.
+                محصولات منتشرشده فروشندگان را جست‌وجو و بررسی کنید.
               </div>
             </div>
+            <button
+              className="nova-btn nova-outline"
+              onClick={() => void loadProducts()}
+              disabled={loading}
+            >
+              {loading ? 'در حال دریافت...' : 'به‌روزرسانی'}
+            </button>
           </div>
 
-          <div style={{
-            display:'flex',
-            gap:10,
-            flexWrap:'wrap',
-            marginBottom:25
-          }}>
+          <div className="nova-toolbar">
+            <input
+              className="nova-search"
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+              placeholder="جست‌وجوی نام محصول یا دسته‌بندی..."
+              aria-label="جست‌وجوی محصولات"
+            />
+
+            <select
+              className="nova-sort"
+              value={sort}
+              onChange={event => setSort(event.target.value as SortMode)}
+              aria-label="مرتب‌سازی محصولات"
+            >
+              <option value="newest">جدیدترین محصولات</option>
+              <option value="price-low">ارزان‌ترین</option>
+              <option value="price-high">گران‌ترین</option>
+              <option value="name">مرتب‌سازی نام</option>
+            </select>
+          </div>
+
+          <div className="nova-categories">
             {categories.map(category => (
               <button
                 key={category}
@@ -389,22 +552,31 @@ export default function Home({
           </div>
 
           {loading ? (
-            <div className="nova-empty">
-              در حال دریافت محصولات فروشگاه...
-            </div>
+            <div className="nova-empty">در حال دریافت محصولات فروشگاه...</div>
           ) : loadError ? (
             <div className="nova-empty">
               <p>{loadError}</p>
               <button
                 className="nova-btn nova-outline"
-                onClick={() => window.location.reload()}
+                onClick={() => void loadProducts()}
               >
                 تلاش دوباره
               </button>
             </div>
           ) : visibleProducts.length === 0 ? (
             <div className="nova-empty">
-              هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد.
+              محصولی با این مشخصات پیدا نشد.
+              <div style={{ marginTop: 12 }}>
+                <button
+                  className="nova-btn nova-outline"
+                  onClick={() => {
+                    setSearch('');
+                    setSelectedCategory('همه');
+                  }}
+                >
+                  پاک‌کردن فیلترها
+                </button>
+              </div>
             </div>
           ) : (
             <div className="nova-grid">
@@ -413,14 +585,11 @@ export default function Home({
                   <div className="nova-product-image">◈</div>
 
                   <div className="nova-product-info">
-                    <small>
-                      {product.category || 'بدون دسته‌بندی'}
-                    </small>
-
+                    <small>{product.category || 'بدون دسته‌بندی'}</small>
                     <h3>{product.name}</h3>
 
                     <div className="nova-price">
-                      {Number(product.price).toLocaleString('fa-IR')} تومان
+                      {formatPrice(product.price)} تومان
                     </div>
 
                     <div className="nova-stock">
@@ -430,10 +599,10 @@ export default function Home({
                     <button
                       type="button"
                       className="nova-btn nova-primary"
-                      style={{width:'100%',marginTop:14}}
-                      onClick={onLogin}
+                      style={{ width: '100%', marginTop: 14 }}
+                      onClick={() => setSelectedProduct(product)}
                     >
-                      ورود برای خرید
+                      مشاهده جزئیات
                     </button>
                   </div>
                 </article>
@@ -453,11 +622,11 @@ export default function Home({
           </div>
 
           <div className="nova-features">
-            {features.map(([icon, title, description]) => (
-              <article className="nova-feature" key={title}>
-                <div className="nova-feature-icon">{icon}</div>
-                <h3>{title}</h3>
-                <p>{description}</p>
+            {features.map(feature => (
+              <article className="nova-feature" key={feature.title}>
+                <div className="nova-feature-icon">{feature.icon}</div>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
               </article>
             ))}
           </div>
@@ -475,7 +644,7 @@ export default function Home({
             <div className="nova-actions">
               <button
                 className="nova-btn"
-                style={{background:'white',color:'#7654e8'}}
+                style={{ background: 'white', color: '#7654e8' }}
                 onClick={onBuyerSignup}
               >
                 ثبت‌نام خریدار
@@ -484,9 +653,9 @@ export default function Home({
               <button
                 className="nova-btn"
                 style={{
-                  background:'#ffffff20',
-                  color:'white',
-                  border:'1px solid #ffffff70'
+                  background: '#ffffff20',
+                  color: 'white',
+                  border: '1px solid #ffffff70'
                 }}
                 onClick={onSellerSignup}
               >
@@ -496,6 +665,62 @@ export default function Home({
           </div>
         </section>
       </main>
+
+      {selectedProduct && (
+        <div
+          className="nova-modal-backdrop"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <section
+            className="nova-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="جزئیات محصول"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="nova-modal-top">
+              <h2 style={{ margin: 0 }}>جزئیات محصول</h2>
+              <button
+                className="nova-close"
+                onClick={() => setSelectedProduct(null)}
+                aria-label="بستن"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="nova-product-image" style={{ borderRadius: 15, marginTop: 20 }}>
+              ◈
+            </div>
+
+            <h3>{selectedProduct.name}</h3>
+            <p className="nova-muted">
+              دسته‌بندی: {selectedProduct.category || 'بدون دسته‌بندی'}
+            </p>
+            <p className="nova-price">
+              {formatPrice(selectedProduct.price)} تومان
+            </p>
+            <p className="nova-stock">
+              موجودی: {Number(selectedProduct.stock).toLocaleString('fa-IR')}
+            </p>
+
+            <button
+              className="nova-btn nova-primary"
+              style={{ width: '100%', marginTop: 15 }}
+              onClick={() => {
+                setSelectedProduct(null);
+                onBuyerSignup();
+              }}
+            >
+              ثبت‌نام و خرید محصول
+            </button>
+
+            <p className="nova-muted" style={{ marginTop: 12, textAlign: 'center' }}>
+              برای ثبت سفارش باید وارد حساب خریدار شوید.
+            </p>
+          </section>
+        </div>
+      )}
 
       <footer className="nova-footer">
         <div className="nova-wrap">
