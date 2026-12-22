@@ -267,6 +267,17 @@ const [orderStatus, setOrderStatus] = useState('pending');
 
       setBusinessName(profileData?.business_name || '');
 setAvatarUrl(profileData?.avatar_url || '');
+const { data: sellerPrivateData, error: sellerPrivateError } =
+  await supabase
+    .from('seller_private_profiles')
+    .select('phone, address')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+if (sellerPrivateError) throw sellerPrivateError;
+
+setSellerPhone(sellerPrivateData?.phone || '');
+setSellerAddress(sellerPrivateData?.address || '');
       const org = await loadOrganization(userId);
 
       if (!org) {
