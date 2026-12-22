@@ -1580,123 +1580,237 @@ if (user?.user_metadata?.account_type === 'buyer') {
   </div>
 )}
 
-         {buyerTab === 'سبد خرید' && (
+         
+{buyerTab === 'سبد خرید' && (
   <div>
+    <h2>سبد خرید من</h2>
+
     {cart.length === 0 ? (
-      <p>سبد خرید شما خالی است.</p>
+      <div style={card}>
+        <p>سبد خرید شما خالی است.</p>
+        <button
+          type="button"
+          style={primary}
+          onClick={() => setBuyerTab('فروشگاه')}
+        >
+          مشاهده فروشگاه
+        </button>
+      </div>
     ) : (
       <>
-        {cart.map((item, index) => (
-          <div key={`${item.id}-${index}`} style={{
-            ...card,
-            marginBottom: 12,
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: 10,
-          }}>
-            <div>
-              <strong>{item.name}</strong>
-              <p>{money(item.price)}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setCart(prev => prev.filter((_, i) => i !== index))}
-              style={linkStyle}
-            >
-              حذف
-            </button>
-          </div>
-        ))}
-        <h3>
-          مجموع: {money(cart.reduce((sum, item) => sum + Number(item.price || 0), 0))}
-       </h3>
-
-<button
-  type="button"
-  disabled={busy || cart.length === 0}
-  onClick={async () => {
-    if (!user?.id) {
-      setError('ابتدا وارد حساب خریدار شوید.');
-      return;
-    }
-
-    setBusy(true);
-    clearNotice();
-
-    try {
-      const organizationIds = [
-        ...new Set(
-          cart
-            .map(item => item.organization_id)
-            .filter(Boolean)
-        )
-      ];
-
-      if (organizationIds.length !== 1) {
-        throw new Error(
-          'برای ثبت سفارش، محصولات یک فروشگاه را انتخاب کنید.'
-        );
-      }
-
-      const quantities = new Map<string, number>();
-
-      for (const item of cart) {
-        quantities.set(
-          item.id,
-          (quantities.get(item.id) || 0) + 1
-        );
-      }
-
-      const items = Array.from(
-        quantities,
-        ([product_id, quantity]) => ({
-          product_id,
-          quantity
-        })
-      );
-
-      const { error: checkoutError } = await supabase.rpc(
-        'nova_checkout',
-        {
-          p_organization_id: organizationIds[0],
-          p_items: items
-        }
-      );
-
-      if (checkoutError) throw checkoutError;
-
-      setCart([]);
-
-      const { data: refreshedOrders, error: refreshError } =
-        await supabase
-          .from('orders')
-          .select(
-            'id, product_name, quantity, total_amount, status, created_at'
+        {cart
+          .filter((item, index) =>
+            cart.findIndex(p => p.id === item.id) === index
           )
-          .eq('buyer_user_id', user.id)
-          .order('created_at', { ascending: false });
+          .map(item => {
+            const quantity = cart.filter(
+              p => p.id === item.id
+            ).length;
 
-      if (refreshError) throw refreshError;
+            const stock = Number(item.stock || 0);
 
-      setBuyerOrders(refreshedOrders || []);
-      setMessage('سفارش شما با موفقیت ثبت شد.');
-    } catch (reason) {
-      showError(reason);
-    } finally {
-      setBusy(false);
-    }
-  }}
-  style={{ ...primary, width: '100%' }}
->
-  {busy ? 'در حال ثبت...' : 'ثبت سفارش'}
-</button>
+            return (
+              <div
+                key={item.id}
+                style={{
+                  ...card,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 14,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div>
+                  <h3 style={{ margin: '0 0 8px' }}>
+                    {item.name}
+                  </h3>
 
+                  <p style={{ color: C.green, fontWeight: 700 }}>
+                    قیمت واحد: {money(item.price)}
+                  </p>
+
+                  <p style={{ color: C.muted, fontSize: 12 }}>
+                    موجودی فروشگاه: {stock}
+                  </p>
+
+                  <strong>
+                    مبلغ این محصول: {money(Number(item.price) * quantity)}
+                  </strong>
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                }}>
+                  <button
+                    type="button"
+                    style={secondary}
+                    disabled={busy}
+                    onClick={() =>
+                      setCart(prev => {
+                        const index = prev.findIndex(
+                          p => p.id === item.id
+                        );
+
+                        if (index === -1) return prev;
+
+                        return prev.filter((_, i) => i !== index);
+                      })
+                    }
+                  >
+                    −
+                  </button>
+
+                  <strong>{quantity}</strong>
+
+                  <button
+                    type="button"
+                    style={secondary}
+                    disabled={busy || quantity >= stock}
+                    onClick={() => {
+                      if (quantity >= stock) {
+                        setError('موجودی این محصول کافی نیست.');
+                        return;
+                      }
+
+                      setCart(prev => [...prev, item]);
+                    }}
+                  >
+                    +
+                  </button>
+
+                  <button
+                    type="button"
+                    style={linkStyle}
+                    disabled={busy}
+                    onClick={() =>
+                      setCart(prev =>
+                        prev.filter(p => p.id !== item.id)
+                      )
+                    }
+                  >
+                    حذف
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+
+        <div style={{
+          ...card,
+          border: `2px solid ${C.purple}`,
+        }}>
+          <h3>خلاصه سفارش</h3>
+
+          <p>
+            تعداد کل محصولات: {cart.length}
+          </p>
+
+          <h2 style={{ color: C.green }}>
+            مبلغ نهایی: {money(
+              cart.reduce(
+                (sum, item) => sum + Number(item.price || 0),
+                0
+              )
+            )}
+          </h2>
+
+          <button
+            type="button"
+            disabled={busy || cart.length === 0}
+            onClick={async () => {
+              if (!user?.id) {
+                setError('ابتدا وارد حساب خریدار شوید.');
+                return;
+              }
+
+              setBusy(true);
+              clearNotice();
+
+              try {
+                const organizationIds = [
+                  ...new Set(
+                    cart
+                      .map(item => item.organization_id)
+                      .filter(Boolean)
+                  )
+                ];
+
+                if (organizationIds.length !== 1) {
+                  throw new Error(
+                    'برای ثبت سفارش، محصولات یک فروشگاه را انتخاب کنید.'
+                  );
+                }
+
+                const quantities = new Map<string, number>();
+
+                for (const item of cart) {
+                  quantities.set(
+                    item.id,
+                    (quantities.get(item.id) || 0) + 1
+                  );
+                }
+
+                const items = Array.from(
+                  quantities,
+                  ([product_id, quantity]) => ({
+                    product_id,
+                    quantity,
+                  })
+                );
+
+                const { error: checkoutError } =
+                  await supabase.rpc('nova_checkout', {
+                    p_organization_id: organizationIds[0],
+                    p_items: items,
+                  });
+
+                if (checkoutError) throw checkoutError;
+
+                setCart([]);
+
+                const { data, error: refreshError } =
+                  await supabase
+                    .from('orders')
+                    .select(
+                      'id, product_name, quantity, total_amount, status, created_at'
+                    )
+                    .eq('buyer_user_id', user.id)
+                    .order('created_at', {
+                      ascending: false,
+                    });
+
+                if (refreshError) throw refreshError;
+
+                setBuyerOrders(data || []);
+                setMessage('سفارش شما با موفقیت ثبت شد.');
+                setBuyerTab('سفارش‌های من');
+              } catch (reason) {
+                showError(reason);
+              } finally {
+                setBusy(false);
+              }
+            }}
+            style={{ ...primary, width: '100%' }}
+          >
+            {busy ? 'در حال ثبت سفارش...' : 'ثبت نهایی سفارش'}
+          </button>
+
+          <p style={{
+            color: C.muted,
+            fontSize: 12,
+            marginTop: 12,
+          }}>
+            پرداخت آنلاین فعلاً فعال نیست.
+          </p>
+        </div>
       </>
     )}
   </div>
 )}
 
-          {buyerTab === 'سفارش‌های من' && (
   <div>
     <h2>سفارش‌های من</h2>
     {buyerOrders.length === 0 ? (
