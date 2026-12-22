@@ -1849,7 +1849,399 @@ if (user?.user_metadata?.account_type === 'buyer') {
   ];
   
 
-   function sectionContent() {    
+   function sectionContent() {       if (page === 'dashboard') {
+      return (
+        <>
+          {pageTitle(
+            'داشبورد مدیریت',
+            'نمای کلی عملکرد کسب‌وکار شما'
+          )}
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))',
+              gap: 14,
+              marginBottom: 20,
+            }}
+          >
+            {statCard('مشتریان', customers.length, 'تعداد مشتریان ثبت‌شده')}
+            {statCard('محصولات', products.length, 'تعداد محصولات')}
+            {statCard('سفارش‌ها', orders.length, 'تمام سفارش‌های ثبت‌شده')}
+            {statCard('موجودی کالا', totalStock, 'مجموع موجودی محصولات')}
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: 14,
+            }}
+          >
+            {statCard('مجموع فروش', money(totalSales), 'بر اساس اطلاعات سفارش‌ها')}
+            {statCard('سفارش‌های در انتظار', pendingOrders, 'سفارش‌های نیازمند بررسی')}
+          </div>
+
+          <div style={{ ...card, marginTop: 20 }}>
+            <h3 style={{ color: C.navy, marginTop: 0 }}>
+              فعالیت‌های اخیر
+            </h3>
+
+            {orders.length === 0 ? (
+              emptyState('هنوز سفارشی ثبت نشده است.')
+            ) : (
+              orders.slice(0, 5).map(order => (
+                <div
+                  key={order.id}
+                  style={{
+                    padding: '12px 0',
+                    borderBottom: `1px solid ${C.border}`,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <span>سفارش {String(order.id).slice(0, 8)}</span>
+                  <strong>
+                    {money(
+                      order.total_amount ??
+                      order.total ??
+                      order.amount
+                    )}
+                  </strong>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'customers') {
+      return (
+        <>
+          {pageTitle('مدیریت مشتریان', 'ثبت و مدیریت اطلاعات مشتریان')}
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              افزودن مشتری جدید
+            </h3>
+
+            <form onSubmit={addCustomer}>
+              <Field
+                label="نام مشتری"
+                value={customerName}
+                onChange={setCustomerName}
+                placeholder="نام و نام خانوادگی"
+              />
+
+              <Field
+                label="شماره تماس"
+                value={customerPhone}
+                onChange={setCustomerPhone}
+                placeholder="شماره تلفن"
+              />
+
+              <Field
+                label="ایمیل"
+                value={customerEmail}
+                onChange={setCustomerEmail}
+                type="email"
+                placeholder="ایمیل مشتری"
+              />
+
+              <button type="submit" disabled={busy} style={primary}>
+                افزودن مشتری
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              فهرست مشتریان
+            </h3>
+
+            <input
+              style={inputStyle}
+              value={searchText}
+              onChange={event => setSearchText(event.target.value)}
+              placeholder="جست‌وجو در نام، تلفن یا ایمیل..."
+            />
+
+            {filteredCustomers.length === 0 ? (
+              emptyState('مشتری‌ای برای نمایش وجود ندارد.')
+            ) : (
+              filteredCustomers.map(record => (
+                <div
+                  key={record.id}
+                  style={{
+                    borderBottom: `1px solid ${C.border}`,
+                    padding: '13px 0',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <strong>{record.name}</strong>
+                    <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
+                      {record.phone || 'بدون شماره'} · {record.email || 'بدون ایمیل'}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    style={secondary}
+                    onClick={() => deleteCustomer(record)}
+                  >
+                    حذف
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'products') {
+      return (
+        <>
+          {pageTitle('مدیریت محصولات', 'ثبت، مشاهده و مدیریت محصولات')}
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              افزودن محصول
+            </h3>
+
+            <form onSubmit={addProduct}>
+              <Field
+                label="نام محصول"
+                value={productName}
+                onChange={setProductName}
+                placeholder="نام محصول"
+              />
+
+              <Field
+                label="دسته‌بندی"
+                value={productCategory}
+                onChange={setProductCategory}
+                placeholder="دسته‌بندی محصول"
+              />
+
+              <Field
+                label="قیمت به تومان"
+                value={productPrice}
+                onChange={setProductPrice}
+                type="number"
+                placeholder="مثلاً 250000"
+              />
+
+              <Field
+                label="موجودی"
+                value={productStock}
+                onChange={setProductStock}
+                type="number"
+                placeholder="تعداد موجودی"
+              />
+
+              <button type="submit" disabled={busy} style={primary}>
+                ثبت محصول
+              </button>
+            </form>
+          </div>
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              فهرست محصولات
+            </h3>
+
+            {products.length === 0 ? (
+              emptyState('هنوز محصولی ثبت نشده است.')
+            ) : (
+              products.map(record => (
+                <div
+                  key={record.id}
+                  style={{
+                    borderBottom: `1px solid ${C.border}`,
+                    padding: '14px 0',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <strong>{record.name}</strong>
+                    <div style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>
+                      {record.category || 'بدون دسته‌بندی'} · موجودی: {record.stock || 0}
+                    </div>
+                    <div style={{ color: C.green, fontWeight: 700, marginTop: 5 }}>
+                      {money(record.price)}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      style={secondary}
+                      onClick={() => toggleProduct(record)}
+                    >
+                      {record.is_published ? 'غیرفعال‌کردن' : 'فعال‌کردن'}
+                    </button>
+
+                    <button
+                      type="button"
+                      style={secondary}
+                      onClick={() => deleteProduct(record)}
+                    >
+                      حذف
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    }
+
+    if (page === 'orders') {
+      return (
+        <>
+          {pageTitle('مدیریت سفارش‌ها', 'مشاهده سفارش‌های ثبت‌شده')}
+
+          <div style={card}>
+            <h3 style={{ marginTop: 0, color: C.navy }}>
+              افزودن سفارش جدید
+            </h3>
+
+            <form onSubmit={addOrder}>
+              <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+                انتخاب مشتری
+                <select
+                  style={inputStyle}
+                  value={orderCustomerId}
+                  onChange={event => setOrderCustomerId(event.target.value)}
+                >
+                  <option value="">یک مشتری انتخاب کنید</option>
+                  {customers.map(customer => (
+                    <option key={customer.id} value={customer.id}>
+                      {customer.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <Field
+                label="مبلغ سفارش به تومان"
+                value={orderTotal}
+                onChange={setOrderTotal}
+                type="number"
+                placeholder="مثلاً 250000"
+              />
+
+              <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+                وضعیت سفارش
+                <select
+                  style={inputStyle}
+                  value={orderStatus}
+                  onChange={event => setOrderStatus(event.target.value)}
+                >
+                  <option value="pending">در انتظار</option>
+                  <option value="paid">پرداخت‌شده</option>
+                  <option value="completed">تکمیل‌شده</option>
+                  <option value="cancelled">لغوشده</option>
+                </select>
+              </label>
+
+              <button
+                type="submit"
+                disabled={busy || customers.length === 0}
+                style={primary}
+              >
+                ثبت سفارش
+              </button>
+
+              {customers.length === 0 && (
+                <p>برای ثبت سفارش، ابتدا یک مشتری اضافه کنید.</p>
+              )}
+            </form>
+          </div>
+
+          <div style={card}>
+            {orders.length === 0 ? (
+              emptyState('هنوز سفارشی ثبت نشده است.')
+            ) : (
+              orders.map(order => (
+                <div
+                  key={order.id}
+                  style={{
+                    padding: 14,
+                    borderBottom: `1px solid ${C.border}`,
+                  }}
+                >
+                  <strong>
+                    {order.product_name
+                      ? `خرید اینترنتی: ${order.product_name}`
+                      : `سفارش ${String(order.id).slice(0, 8)}`}
+                  </strong>
+
+                  {order.buyer_user_id && (
+                    <div style={{ color: C.green, fontSize: 13, marginTop: 6 }}>
+                      ثبت‌شده توسط خریدار سایت
+                    </div>
+                  )}
+
+                  <div style={{ color: C.muted, fontSize: 13, marginTop: 7 }}>
+                    تاریخ: {dateText(order.created_at)}
+                  </div>
+
+                  <div style={{ marginTop: 7, color: C.green, fontWeight: 700 }}>
+                    {money(
+                      order.total_amount ??
+                      order.total ??
+                      order.amount
+                    )}
+                  </div>
+
+                  <div style={{ marginTop: 7, fontSize: 13 }}>
+                    وضعیت سفارش:
+                    <select
+                      style={inputStyle}
+                      value={order.status || 'pending'}
+                      disabled={busy}
+                      onChange={event =>
+                        updateOrderStatus(order, event.target.value)
+                      }
+                    >
+                      <option value="pending">در انتظار بررسی</option>
+                      <option value="paid">پرداخت‌شده</option>
+                      <option value="completed">تکمیل‌شده</option>
+                      <option value="cancelled">لغوشده</option>
+                    </select>
+
+                    <div style={{ marginTop: 12 }}>
+                      <button
+                        type="button"
+                        style={secondary}
+                        onClick={() => deleteOrder(order)}
+                      >
+                        حذف سفارش
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      );
+    } 
 
     if (page === 'financial') {
       return (
