@@ -2109,34 +2109,22 @@ if (user?.user_metadata?.account_type === 'buyer') {
           </label>
         </div>
 
-        <form onSubmit={createOrganization}>
-          <Field
-            label="نام کسب‌وکار
-            value={businessName}
-            onChange={setBusinessName}
-            placeholder="مثلاً فروشگاه نووا"
-          />
-<Field
-  label="شماره تماس"
-  value={sellerPhone}
-  onChange={setSellerPhone}
-  placeholder="شماره موبایل"
-/>
-<Field
-  label="نشانی"
-  value={sellerAddress}
-  onChange={setSellerAddress}
-  placeholder="نشانی فروشگاه"
-/>
+      <form onSubmit={createOrganization}>
+  <Field
+    label="نام کسب‌وکار"
+    value={businessName}
+    onChange={setBusinessName}
+    placeholder="مثلاً فروشگاه نووا"
+  />
 
-          <button
-            type="submit"
-            disabled={busy}
-            style={{ ...primary, width: '100%' }}
-          >
-            {busy ? 'در حال ایجاد...' : 'ایجاد فضای کسب‌وکار'}
-          </button>
-        </form>
+  <button
+    type="submit"
+    disabled={busy}
+    style={{ ...primary, width: '100%' }}
+  >
+    {busy ? 'در حال ایجاد...' : 'ایجاد فضای کسب‌وکار'}
+  </button>
+</form>
 
         <button
           type="button"
