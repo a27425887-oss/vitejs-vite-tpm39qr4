@@ -2127,6 +2127,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
     value={businessName}
     onChange={setBusinessName}
     placeholder="مثلاً فروشگاه نووا"
+/>
   <button
     type="submit"
     disabled={busy}
