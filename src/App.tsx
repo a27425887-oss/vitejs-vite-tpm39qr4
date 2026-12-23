@@ -2819,6 +2819,18 @@ if (user?.user_metadata?.account_type === 'buyer') {
                 onChange={setBusinessName}
                 placeholder="نام کسب‌وکار"
               />
+<Field
+  label="شماره تماس"
+  value={sellerPhone}
+  onChange={setSellerPhone}
+  placeholder="شماره موبایل"
+/>
+<Field
+  label="نشانی"
+  value={sellerAddress}
+  onChange={setSellerAddress}
+  placeholder="نشانی فروشگاه"
+/>
 
               <button type="submit" disabled={busy} style={primary}>
                 {busy ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
