@@ -1353,18 +1353,7 @@ function noticeArea() {
                 onChange={setFullName}
                 placeholder="نام کسب‌وکار شما"
               />
-<Field
-  label="شماره تماس"
-  value={sellerPhone}
-  onChange={setSellerPhone}
-  placeholder="شماره موبایل"
-/>
-<Field
-  label="نشانی"
-  value={sellerAddress}
-  onChange={setSellerAddress}
-  placeholder="نشانی فروشگاه"
-/>
+
             )}
 
             {authMode !== 'recovery' && (
