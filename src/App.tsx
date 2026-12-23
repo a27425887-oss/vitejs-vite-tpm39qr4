@@ -2128,18 +2128,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
     onChange={setBusinessName}
     placeholder="مثلاً فروشگاه نووا"
 />
-<Field
-  label="شماره تماس"
-  value={sellerPhone}
-  onChange={setSellerPhone}
-  placeholder="شماره موبایل"
-/>
-<Field
-  label="نشانی"
-  value={sellerAddress}
-  onChange={setSellerAddress}
-  placeholder="نشانی فروشگاه"
-/>
+
   <button
     type="submit"
     disabled={busy}
