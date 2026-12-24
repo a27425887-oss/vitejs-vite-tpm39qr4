@@ -992,6 +992,10 @@ async function saveProfile(event: FormEvent) {
   clearNotice();
 
   try {
+const { error: userUpdateError } = await supabase.auth.updateUser({
+  data: { full_name: fullName.trim() },
+});
+if (userUpdateError) throw userUpdateError;
     const { error: saveError } = await supabase
       .from('profiles')
       .upsert({
