@@ -1675,10 +1675,45 @@ if (user?.user_metadata?.account_type === 'buyer') {
           <p>موجودی: {product.stock || 0}</p>
 <button
   type="button"
-  onClick={() => setCart(prev => [...prev, product])}
-  style={{ ...primary, width: '100%' }}
+  disabled={
+    Number(product.stock || 0) <=
+    cart.filter(item => item.id === product.id).length
+  }
+  onClick={() => {
+    const stock = Number(product.stock || 0);
+    const inCart = cart.filter(item => item.id === product.id).length;
+
+    if (stock <= 0) {
+      showError('این محصول موجود نیست.');
+      return;
+    }
+
+    if (inCart >= stock) {
+      showError('موجودی این محصول کافی نیست.');
+      return;
+    }
+
+    setCart(prev => [...prev, product]);
+  }}
+  style={{
+    ...primary,
+    width: '100%',
+    opacity:
+      Number(product.stock || 0) <=
+      cart.filter(item => item.id === product.id).length
+        ? 0.5
+        : 1,
+    cursor:
+      Number(product.stock || 0) <=
+      cart.filter(item => item.id === product.id).length
+        ? 'not-allowed'
+        : 'pointer',
+  }}
 >
-  افزودن به سبد خرید
+  {Number(product.stock || 0) <=
+  cart.filter(item => item.id === product.id).length
+    ? 'ناموجود'
+    : 'افزودن به سبد خرید'}
 </button>
         </div>
       ))
