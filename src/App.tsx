@@ -710,45 +710,65 @@ async function logout() {
     }
   }
 
-  async function addProduct(event: FormEvent) {
-    event.preventDefault();
+ async function addProduct(event: FormEvent) {
+  event.preventDefault();
 
-    if (!user?.id || !organization?.id || !productName.trim()) {
-      setError('نام محصول را وارد کنید.');
-      return;
-    }
-
-    setBusy(true);
-    clearNotice();
-
-    try {
-      const { error: insertError } = await supabase
-        .from('products')
-        .insert({
-          user_id: user.id,
-          organization_id: organization.id,
-          name: productName.trim(),
-          category: productCategory.trim() || null,
-          price: Number(productPrice) || 0,
-          stock: Number(productStock) || 0,
-          is_published: false,
-        });
-
-      if (insertError) throw insertError;
-
-      setProductName('');
-      setProductCategory('');
-      setProductPrice('');
-      setProductStock('');
-      setMessage('محصول جدید اضافه شد.');
-      await loadData(user.id);
-    } catch (reason) {
-      showError(reason);
-    } finally {
-      setBusy(false);
-    }
+  if (!user?.id || !organization?.id || !productName.trim()) {
+    showError('نام محصول را وارد کنید.');
+    return;
   }
-async function addOrder(event: FormEvent) {
+
+  const price = Number(productPrice);
+  const stock = Number(productStock);
+
+  if (
+    productPrice.trim() === '' ||
+    !Number.isFinite(price) ||
+    price <= 0
+  ) {
+    showError('قیمت محصول باید بیشتر از صفر باشد.');
+    return;
+  }
+
+  if (
+    productStock.trim() === '' ||
+    !Number.isInteger(stock) ||
+    stock < 0
+  ) {
+    showError('موجودی باید عدد صحیح و صفر یا بیشتر باشد.');
+    return;
+  }
+
+  setBusy(true);
+  clearNotice();
+
+  try {
+    const { error: insertError } = await supabase
+      .from('products')
+      .insert({
+        user_id: user.id,
+        organization_id: organization.id,
+        name: productName.trim(),
+        category: productCategory.trim() || null,
+        price,
+        stock,
+        is_published: false,
+      });
+
+    if (insertError) throw insertError;
+
+    setProductName('');
+    setProductCategory('');
+    setProductPrice('');
+    setProductStock('');
+    setMessage('محصول جدید با موفقیت ثبت شد.');
+    await loadData(user.id);
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
   event.preventDefault();
 
   if (!user?.id || !organization?.id) {
