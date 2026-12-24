@@ -129,10 +129,11 @@ const [showHome, setShowHome] = useState(true);
 const [accountType, setAccountType] = useState<'seller' | 'buyer'>('seller');
 const [buyerFullName, setBuyerFullName] = useState('');
 const [buyerPhone, setBuyerPhone] = useState('');
-
 useEffect(() => {
   if (user?.id) {
-    setBuyerFullName(user.user_metadata?.full_name || '');
+    const savedName = user.user_metadata?.full_name || '';
+    setFullName(savedName);
+    setBuyerFullName(savedName);
     setBuyerPhone(user.user_metadata?.phone || '');
   }
 }, [user?.id]);
