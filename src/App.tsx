@@ -2785,7 +2785,12 @@ if (user?.user_metadata?.account_type === 'buyer') {
             <h3 style={{ color: C.navy, marginTop: 0 }}>
               اطلاعات کسب‌وکار
             </h3>
-
+<Field
+  label="نام و نام خانوادگی صاحب حساب"
+  value={fullName}
+  onChange={setFullName}
+  placeholder="نام کامل"
+/>
             <form onSubmit={saveProfile}>
               <Field
                 label="نام کسب‌وکار"
