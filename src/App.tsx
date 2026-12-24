@@ -148,7 +148,7 @@ const [error, setError] = useState('');
   const [businessName, setBusinessName] = useState('');
 const [sellerPhone, setSellerPhone] = useState('');
 const [sellerAddress, setSellerAddress] = useState('');
- const [sellerVerificationStatus] = useState('pending');
+ 
 const [avatarUrl, setAvatarUrl] = useState('');
 const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [customers, setCustomers] = useState<Row[]>([]);
