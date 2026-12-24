@@ -2022,8 +2022,78 @@ if (user?.user_metadata?.account_type === 'buyer') {
   </div>
 )}
           {buyerTab === 'تنظیمات' && (
-            <p>تنظیمات حساب خریدار</p>
-          )}
+  <div style={{ display: 'grid', gap: 18 }}>
+    <div style={card}>
+      <h2 style={{ color: C.navy, marginTop: 0 }}>
+        تنظیمات حساب
+      </h2>
+      <p style={{ color: C.muted, lineHeight: 2 }}>
+        مدیریت اطلاعات، امنیت و دسترسی‌های حساب خریدار.
+      </p>
+      <p>نام حساب: {buyerFullName || 'ثبت نشده'}</p>
+      <p>ایمیل: {user?.email || '—'}</p>
+      <p>نوع حساب: خریدار</p>
+      <button
+        type="button"
+        style={primary}
+        onClick={() => setBuyerTab('پروفایل')}
+      >
+        ویرایش پروفایل
+      </button>
+    </div>
+
+    <div style={card}>
+      <h3 style={{ color: C.navy, marginTop: 0 }}>
+        امنیت و رمز عبور
+      </h3>
+      <p style={{ color: C.muted, lineHeight: 2 }}>
+        برای تغییر رمز عبور، لینک بازیابی به ایمیل حساب ارسال می‌شود.
+      </p>
+      <button
+        type="button"
+        disabled={busy || !user?.email}
+        style={secondary}
+        onClick={async () => {
+          setBusy(true);
+          clearNotice();
+          try {
+            const { error } =
+              await supabase.auth.resetPasswordForEmail(user.email);
+            if (error) throw error;
+            setMessage('لینک بازیابی رمز عبور به ایمیل شما ارسال شد.');
+          } catch (reason) {
+            showError(reason);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? 'در حال ارسال...' : 'ارسال لینک بازیابی رمز'}
+      </button>
+    </div>
+
+    <div style={card}>
+      <h3 style={{ color: C.navy, marginTop: 0 }}>
+        خروج از حساب
+      </h3>
+      <p style={{ color: C.muted }}>
+        برای پایان دادن به نشست فعلی از حساب خارج شوید.
+      </p>
+      <button
+        type="button"
+        disabled={busy}
+        style={{
+          ...secondary,
+          color: '#dc2626',
+          borderColor: '#fecaca',
+        }}
+        onClick={logout}
+      >
+        خروج از حساب کاربری
+      </button>
+    </div>
+  </div>
+)}
         </div>
       </main>
     </div>
