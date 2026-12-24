@@ -769,6 +769,7 @@ async function logout() {
     setBusy(false);
   }
 }
+async function addOrder(event: FormEvent) {
   event.preventDefault();
 
   if (!user?.id || !organization?.id) {
