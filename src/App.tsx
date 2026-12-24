@@ -1350,10 +1350,10 @@ function noticeArea() {
 )}
             {authMode === 'signup' && (
               <Field
-                label="نام کسب‌وکار"
-                value={fullName}
-                onChange={setFullName}
-                placeholder="نام کسب‌وکار شما"
+                label={accountType === 'buyer' ? 'نام و نام خانوادگی' : 'نام کسب‌وکار'}
+value={fullName}
+onChange={setFullName}
+placeholder={accountType === 'buyer' ? 'نام کامل شما' : 'نام کسب‌وکار شما'}
               />
 
             )}
