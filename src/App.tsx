@@ -2718,129 +2718,303 @@ if (user?.user_metadata?.account_type === 'buyer') {
         </>
       );
     }
-                   if (page === 'profile') {
+
+    if (page === 'profile') {
+      const tabs = [
+        { id: 'overview', title: 'نمای کلی' },
+        { id: 'personal', title: 'اطلاعات شخصی' },
+        { id: 'store', title: 'اطلاعات فروشگاه' },
+        { id: 'verification', title: 'احراز هویت' },
+        { id: 'finance', title: 'امور مالی' },
+        { id: 'security', title: 'امنیت حساب' },
+      ];
+
+      const panel: CSSProperties = {
+        ...card,
+        padding: 22,
+      };
+
       return (
         <>
-          {pageTitle('پروفایل کسب‌وکار', 'مدیریت اطلاعات و هویت تجاری شما')}
+          {pageTitle('حساب فروشنده', 'مدیریت حرفه‌ای حساب و فروشگاه شما')}
 
           <div style={{
             ...card,
             display: 'flex',
             alignItems: 'center',
-            gap: 22,
+            gap: 18,
             flexWrap: 'wrap',
-            padding: 25,
           }}>
             <div style={{
-              width: 105,
-              height: 105,
-              borderRadius: '50%',
+              width: 90,
+              height: 90,
+              borderRadius: 22,
               overflow: 'hidden',
               background: C.purple,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#fff',
-              fontSize: 25,
+              fontSize: 23,
               fontWeight: 800,
               flexShrink: 0,
             }}>
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
-                  alt="تصویر پروفایل"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  alt="تصویر فروشگاه"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
                 />
               ) : 'NOVA'}
             </div>
 
             <div style={{ flex: 1, minWidth: 180 }}>
               <h2 style={{ margin: '0 0 8px', color: C.navy }}>
-                {businessName ||organization?.name }
+                {businessName || organization?.name || 'فروشگاه من'}
               </h2>
-              <p style={{ color: C.muted, margin: '0 0 15px', fontSize: 13 }}>
-                پروفایل رسمی کسب‌وکار شما
+              <p style={{ margin: 0, color: C.muted, fontSize: 13 }}>
+                پنل مدیریت حساب فروشنده
               </p>
-
-              <label style={{
-                display: 'inline-block',
-                padding: '10px 17px',
-                borderRadius: 9,
-                background: C.purple,
-                color: '#fff',
-                cursor: 'pointer',
-                fontSize: 13,
+              <p style={{
+                color: '#16a34a',
+                fontWeight: 700,
+                fontSize: 12,
               }}>
-                {uploadingAvatar ? 'در حال بارگذاری...' : 'تغییر تصویر پروفایل'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={uploadingAvatar}
-                  style={{ display: 'none' }}
-                  onChange={event => {
-                    const file = event.target.files?.[0];
-                    if (file) uploadAvatar(file);
-                    event.target.value = '';
-                  }}
-                />
-              </label>
+                ● حساب کاربری فعال
+              </p>
             </div>
-          </div>
 
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>
-              اطلاعات کسب‌وکار
-            </h3>
-<Field
-  label="نام و نام خانوادگی صاحب حساب"
-  value={fullName}
-  onChange={setFullName}
-  placeholder="نام کامل"
-/>
-            <form onSubmit={saveProfile}>
-              <Field
-                label="نام کسب‌وکار"
-                value={businessName}
-                onChange={setBusinessName}
-                placeholder="نام کسب‌وکار"
+            <label style={{
+              ...primary,
+              display: 'inline-block',
+              cursor: 'pointer',
+              fontSize: 12,
+            }}>
+              {uploadingAvatar ? 'در حال بارگذاری...' : 'تغییر تصویر'}
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploadingAvatar}
+                style={{ display: 'none' }}
+                onChange={event => {
+                  const file = event.target.files?.[0];
+                  if (file) uploadAvatar(file);
+                  event.target.value = '';
+                }}
               />
-<Field
-  label="شماره تماس"
-  value={sellerPhone}
-  onChange={setSellerPhone}
-  placeholder="شماره موبایل"
-/>
-<Field
-  label="نشانی"
-  value={sellerAddress}
-  onChange={setSellerAddress}
-  placeholder="نشانی فروشگاه"
-/>
+            </label>
+          </div>
 
-              <button type="submit" disabled={busy} style={primary}>
-                {busy ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
+          <div style={{
+            display: 'flex',
+            gap: 8,
+            overflowX: 'auto',
+            paddingBottom: 12,
+            marginBottom: 12,
+          }}>
+            {tabs.map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setProfileTab(tab.id)}
+                style={{
+                  ...secondary,
+                  whiteSpace: 'nowrap',
+                  background: profileTab === tab.id ? C.purple : '#fff',
+                  color: profileTab === tab.id ? '#fff' : C.text,
+                  borderColor: profileTab === tab.id ? C.purple : C.border,
+                }}
+              >
+                {tab.title}
               </button>
-            </form>
+            ))}
           </div>
 
-          <div style={card}>
-            <h3 style={{ color: C.navy, marginTop: 0 }}>
-              اطلاعات حساب کاربری
-            </h3>
-<p>نام صاحب حساب: {fullName || 'ثبت نشده'}</p>
-            <p>ایمیل حساب: {user.email}</p>
-            <p>نام کسب‌وکار: {organization?.name}</p>
-            <p style={{ fontSize: 12, color: C.muted, direction: 'ltr' }}>
-              شناسه: {organization?.id}
-            </p>
-            <span style={{ color: '#16a34a', fontWeight: 700 }}>حساب فعال</span>
-          </div>
+          {profileTab === 'overview' && (
+            <div style={panel}>
+              <h3 style={{ color: C.navy, marginTop: 0 }}>
+                خلاصه حساب فروشنده
+              </h3>
+
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(125px,1fr))',
+                gap: 12,
+              }}>
+                {[
+                  { title: 'محصولات', value: products.length },
+                  { title: 'سفارش‌ها', value: orders.length },
+                  { title: 'مشتریان', value: customers.length },
+                  { title: 'شعبه‌ها', value: branches.length },
+                ].map(item => (
+                  <div key={item.title} style={{
+                    background: C.bg,
+                    borderRadius: 13,
+                    padding: 17,
+                  }}>
+                    <div style={{ color: C.muted, fontSize: 12 }}>
+                      {item.title}
+                    </div>
+                    <strong style={{
+                      display: 'block',
+                      fontSize: 25,
+                      color: C.navy,
+                      marginTop: 8,
+                    }}>
+                      {item.value.toLocaleString('fa-IR')}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+
+              <h3 style={{ color: C.navy }}>اطلاعات حساب</h3>
+              <p>نام صاحب حساب: {fullName || 'ثبت نشده'}</p>
+              <p>نام فروشگاه: {businessName || 'ثبت نشده'}</p>
+              <p>ایمیل: {user?.email || '—'}</p>
+              <p>وضعیت: حساب فعال</p>
+
+              <button
+                type="button"
+                style={primary}
+                onClick={() => setProfileTab('personal')}
+              >
+                ویرایش اطلاعات شخصی
+              </button>
+            </div>
+          )}
+
+          {profileTab === 'personal' && (
+            <div style={panel}>
+              <h3 style={{ color: C.navy, marginTop: 0 }}>
+                اطلاعات شخصی صاحب حساب
+              </h3>
+
+              <form onSubmit={saveProfile}>
+                <Field
+                  label="نام و نام خانوادگی"
+                  value={fullName}
+                  onChange={setFullName}
+                  placeholder="نام کامل"
+                />
+
+                <Field
+                  label="شماره تماس"
+                  value={sellerPhone}
+                  onChange={setSellerPhone}
+                  placeholder="شماره موبایل"
+                />
+
+                <button type="submit" disabled={busy} style={primary}>
+                  {busy ? 'در حال ذخیره...' : 'ذخیره اطلاعات شخصی'}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {profileTab === 'store' && (
+            <div style={panel}>
+              <h3 style={{ color: C.navy, marginTop: 0 }}>
+                اطلاعات فروشگاه
+              </h3>
+
+              <form onSubmit={saveProfile}>
+                <Field
+                  label="نام فروشگاه یا کسب‌وکار"
+                  value={businessName}
+                  onChange={setBusinessName}
+                  placeholder="نام فروشگاه"
+                />
+
+                <Field
+                  label="نشانی فروشگاه"
+                  value={sellerAddress}
+                  onChange={setSellerAddress}
+                  placeholder="استان، شهر، نشانی"
+                />
+
+                <button type="submit" disabled={busy} style={primary}>
+                  {busy ? 'در حال ذخیره...' : 'ذخیره اطلاعات فروشگاه'}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {profileTab === 'verification' && (
+            <div style={panel}>
+              <h3 style={{ color: C.navy, marginTop: 0 }}>
+                احراز هویت فروشنده
+              </h3>
+              <p style={{ color: C.muted, lineHeight: 2 }}>
+                وضعیت احراز هویت شما هنوز ثبت نشده است.
+                برای فعال‌سازی این بخش باید سامانه احراز هویت
+                و بررسی مدارک به پروژه متصل شود.
+              </p>
+              <span style={{
+                background: '#fff4dc',
+                color: '#946200',
+                padding: '8px 12px',
+                borderRadius: 9,
+                fontSize: 12,
+              }}>
+                در انتظار راه‌اندازی
+              </span>
+            </div>
+          )}
+
+          {profileTab === 'finance' && (
+            <div style={panel}>
+              <h3 style={{ color: C.navy, marginTop: 0 }}>
+                امور مالی فروشنده
+              </h3>
+              <p>مدیریت درآمد، تسویه حساب و اطلاعات مالی فروشگاه.</p>
+              <div style={{
+                background: C.bg,
+                padding: 15,
+                borderRadius: 12,
+                color: C.muted,
+                lineHeight: 2,
+              }}>
+                خدمات پرداخت و تسویه هنوز به درگاه پرداخت متصل نشده‌اند.
+                این بخش پس از راه‌اندازی سیستم پرداخت فعال خواهد شد.
+              </div>
+            </div>
+          )}
+
+          {profileTab === 'security' && (
+            <div style={panel}>
+              <h3 style={{ color: C.navy, marginTop: 0 }}>
+                امنیت حساب کاربری
+              </h3>
+              <p>ایمیل حساب: {user?.email || '—'}</p>
+              <p style={{
+                direction: 'ltr',
+                overflowWrap: 'anywhere',
+                fontSize: 12,
+                color: C.muted,
+              }}>
+                شناسه کاربر: {user?.id || '—'}
+              </p>
+              <div style={{
+                background: C.bg,
+                borderRadius: 12,
+                padding: 15,
+                lineHeight: 2,
+              }}>
+                برای تغییر رمز عبور از گزینه فراموشی رمز عبور
+                در صفحه ورود استفاده کنید.
+              </div>
+            </div>
+          )}
         </>
       );
     }
-    return emptyState('بخش موردنظر پیدا نشد.');
-  }
 
+                      return emptyState('بخش موردنظر پیدا نشد.');
+  }
   return (
     <div
       dir="rtl"
