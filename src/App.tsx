@@ -151,6 +151,12 @@ const [error, setError] = useState('');
   const [businessName, setBusinessName] = useState('');
 const [sellerPhone, setSellerPhone] = useState('');
 const [sellerAddress, setSellerAddress] = useState('');
+const [storeCategory, setStoreCategory] = useState('');
+const [storeDescription, setStoreDescription] = useState('');
+const [storeCity, setStoreCity] = useState('');
+const [storeWebsite, setStoreWebsite] = useState('');
+const [storeInstagram, setStoreInstagram] = useState('');
+const [storeEmail, setStoreEmail] = useState('');
 const [sellerVerificationStatus, setSellerVerificationStatus] = useState('not_submitted');
  
 const [avatarUrl, setAvatarUrl] = useState('');
