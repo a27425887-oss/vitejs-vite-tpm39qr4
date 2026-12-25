@@ -3026,81 +3026,171 @@ if (user?.user_metadata?.account_type === 'buyer') {
           )}
 
          {profileTab === 'verification' && (
-  <div style={panel}>
-    <h3 style={{ color: C.navy, marginTop: 0 }}>
-      احراز هویت فروشنده
-    </h3>
-
-    <p style={{ color: C.muted, lineHeight: 2 }}>
-      درخواست احراز هویت حساب فروشندگی خود را ثبت کنید.
-      بررسی نهایی توسط مدیر سامانه انجام می‌شود.
-    </p>
-
+  <div style={{ display: 'grid', gap: 20 }}>
     <div style={{
-      background: '#fff4dc',
-      color: '#946200',
-      padding: 14,
-      borderRadius: 12,
-      marginBottom: 18,
+      background: '#fff',
+      border: '1px solid #e5e7eb',
+      borderRadius: 20,
+      padding: 24
     }}>
-      وضعیت فعلی: در انتظار بررسی
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 15
+      }}>
+        <div>
+          <h2 style={{ color: '#172554', margin: 0 }}>
+            احراز هویت فروشنده
+          </h2>
+          <p style={{ color: '#64748b', lineHeight: 2 }}>
+            وضعیت درخواست و مراحل بررسی حساب فروشندگی
+          </p>
+        </div>
+        <span style={{
+          background: '#fff4d6',
+          color: '#946200',
+          padding: '12px 18px',
+          borderRadius: 12,
+          fontWeight: 700
+        }}>
+          در انتظار بررسی
+        </span>
+      </div>
+
+      <div style={{
+        background: '#f5f6fb',
+        borderRadius: 16,
+        padding: 20,
+        marginTop: 20
+      }}>
+        <h3 style={{ color: '#172554' }}>مراحل درخواست</h3>
+
+        {[
+          'تکمیل اطلاعات شخصی',
+          'تکمیل اطلاعات فروشگاه',
+          'ثبت درخواست احراز هویت',
+          'بررسی توسط مدیریت NOVA'
+        ].map((step, index) => (
+          <div key={index} style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '12px 0',
+            borderBottom: index === 3 ? 'none' : '1px solid #e5e7eb'
+          }}>
+            <span style={{
+              width: 30,
+              height: 30,
+              borderRadius: '50%',
+              background: index === 2 ? '#7c5cfc' : '#e5e7eb',
+              color: index === 2 ? '#fff' : '#475569',
+              display: 'grid',
+              placeItems: 'center',
+              fontWeight: 700
+            }}>
+              {index + 1}
+            </span>
+            <span style={{ color: '#334155' }}>{step}</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{
+        background: '#f8fafc',
+        borderRadius: 14,
+        padding: 18,
+        marginTop: 20
+      }}>
+        <h3 style={{ marginTop: 0, color: '#172554' }}>
+          اطلاعات تماس فروشنده
+        </h3>
+
+        <label style={{ display: 'block', marginBottom: 8 }}>
+          شماره تماس
+        </label>
+        <input
+          value={sellerPhone}
+          onChange={e => setSellerPhone(e.target.value)}
+          placeholder="شماره تماس"
+          style={{
+            width: '100%',
+            boxSizing: 'border-box',
+            padding: 14,
+            border: '1px solid #dbe0ea',
+            borderRadius: 10,
+            marginBottom: 16
+          }}
+        />
+
+        <label style={{ display: 'block', marginBottom: 8 }}>
+          نشانی فروشگاه
+        </label>
+        <textarea
+          value={sellerAddress}
+          onChange={e => setSellerAddress(e.target.value)}
+          placeholder="نشانی فروشگاه"
+          rows={3}
+          style={{
+            width: '100%',
+            boxSizing: 'border-box',
+            padding: 14,
+            border: '1px solid #dbe0ea',
+            borderRadius: 10,
+            resize: 'vertical'
+          }}
+        />
+      </div>
+
+      <button
+        type="button"
+        disabled={busy || !user?.id}
+        style={{
+          ...primary,
+          width: '100%',
+          marginTop: 20,
+          opacity: busy ? 0.6 : 1
+        }}
+        onClick={async () => {
+          setBusy(true);
+          setError('');
+          setMessage('');
+
+          try {
+            const { error } = await supabase
+              .from('seller_private_profiles')
+              .upsert({
+                user_id: user.id,
+                phone: sellerPhone || null,
+                address: sellerAddress || null,
+                verification_status: 'pending',
+                updated_at: new Date().toISOString()
+              }, { onConflict: 'user_id' });
+
+            if (error) throw error;
+
+            setMessage('درخواست شما با موفقیت ثبت شد و در انتظار بررسی است.');
+          } catch (e: any) {
+            setError(e.message || 'ثبت درخواست انجام نشد.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? 'در حال ثبت...' : 'ثبت درخواست احراز هویت'}
+      </button>
+
+      {message && (
+        <p style={{ color: '#07875d', fontWeight: 700 }}>
+          {message}
+        </p>
+      )}
+
+      {error && (
+        <p style={{ color: '#dc2626' }}>{error}</p>
+      )}
     </div>
-
-    <div style={{
-      background: C.bg,
-      padding: 15,
-      borderRadius: 12,
-      lineHeight: 2,
-    }}>
-      <strong>مراحل احراز هویت</strong>
-      <p>۱. تکمیل اطلاعات شخصی</p>
-      <p>۲. تکمیل اطلاعات فروشگاه</p>
-      <p>۳. ارسال درخواست بررسی</p>
-      <p>۴. بررسی توسط مدیریت NOVA</p>
-    </div>
-
-    <button
-      type="button"
-      disabled={busy || !user?.id}
-      style={primary}
-      onClick={async () => {
-        setBusy(true);
-        setError('');
-        setMessage('');
-
-        try {
-          const { error } = await supabase
-            .from('seller_private_profiles')
-            .upsert({
-              user_id: user.id,
-              phone: sellerPhone || null,
-              address: sellerAddress || null,
-              verification_status: 'pending',
-              updated_at: new Date().toISOString(),
-            }, { onConflict: 'user_id' });
-
-          if (error) throw error;
-
-          setMessage('درخواست احراز هویت با موفقیت ثبت شد.');
-        } catch (e: any) {
-          setError(e.message || 'ثبت درخواست انجام نشد.');
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      {busy ? 'در حال ثبت...' : 'ثبت درخواست احراز هویت'}
-    </button>
-
-    {message && (
-      <p style={{ color: '#07875d', fontWeight: 700 }}>
-        {message}
-      </p>
-    )}
-
-    {error && (
-      <p style={{ color: '#dc2626' }}>{error}</p>
-    )}
   </div>
 )}
 
