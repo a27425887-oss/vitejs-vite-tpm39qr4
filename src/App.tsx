@@ -3179,6 +3179,7 @@ color: sellerVerificationStatus === 'approved' ? '#166534' : sellerVerificationS
               }, { onConflict: 'user_id' });
 
             if (error) throw error;
+setSellerVerificationStatus('pending');
 
             setMessage('درخواست شما با موفقیت ثبت شد و در انتظار بررسی است.');
           } catch (e: any) {
