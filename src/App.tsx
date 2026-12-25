@@ -984,7 +984,36 @@ async function deleteOrder(record: Row) {
     setUploadingAvatar(false);
   }
 }
+async function saveSellerPassword(event: FormEvent) {
+  event.preventDefault();
+  clearNotice();
 
+  if (newPassword.length < 8) {
+    showError('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+    return;
+  }
+
+  if (newPassword !== confirmNewPassword) {
+    showError('تکرار رمز عبور مطابقت ندارد.');
+    return;
+  }
+
+  setBusy(true);
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+    if (error) throw error;
+
+    setMessage('رمز عبور با موفقیت تغییر کرد.');
+    setNewPassword('');
+    setConfirmNewPassword('');
+  } catch (reason) {
+    showError(reason);
+  } finally {
+    setBusy(false);
+  }
+}
 async function saveProfile(event: FormEvent) {
   event.preventDefault();
 
