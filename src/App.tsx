@@ -287,6 +287,20 @@ setSellerAddress(sellerPrivateData?.address || '');
 setSellerVerificationStatus(
   sellerPrivateData?.verification_status || 'not_submitted'
 );
+const { data: storeData, error: storeError } = await supabase
+  .from('seller_store_profiles')
+  .select('*')
+  .eq('user_id', userId)
+  .maybeSingle();
+
+if (storeError) throw storeError;
+
+setStoreCategory(storeData?.category || '');
+setStoreDescription(storeData?.description || '');
+setStoreCity(storeData?.city || '');
+setStoreWebsite(storeData?.website || '');
+setStoreInstagram(storeData?.instagram || '');
+setStoreEmail(storeData?.contact_email || '');
       const org = await loadOrganization(userId);
 
       if (!org) {
