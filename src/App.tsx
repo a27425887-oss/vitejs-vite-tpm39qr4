@@ -3059,7 +3059,13 @@ if (user?.user_metadata?.account_type === 'buyer') {
           borderRadius: 12,
           fontWeight: 700
         }}>
-          در انتظار بررسی
+          {sellerVerificationStatus === 'approved'
+  ? 'تأیید شده'
+  : sellerVerificationStatus === 'rejected'
+  ? 'نیازمند اصلاح'
+  : sellerVerificationStatus === 'pending'
+  ? 'در انتظار بررسی'
+  : 'هنوز ثبت نشده'}
         </span>
       </div>
 
