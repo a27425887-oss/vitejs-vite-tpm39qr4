@@ -151,6 +151,7 @@ const [error, setError] = useState('');
   const [businessName, setBusinessName] = useState('');
 const [sellerPhone, setSellerPhone] = useState('');
 const [sellerAddress, setSellerAddress] = useState('');
+const [sellerVerificationStatus, setSellerVerificationStatus] = useState('not_submitted');
  
 const [avatarUrl, setAvatarUrl] = useState('');
 const [uploadingAvatar, setUploadingAvatar] = useState(false);
