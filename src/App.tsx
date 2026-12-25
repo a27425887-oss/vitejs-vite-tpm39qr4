@@ -2968,59 +2968,84 @@ if (user?.user_metadata?.account_type === 'buyer') {
             ))}
           </div>
 
-          {profileTab === 'overview' && (
-            <div style={panel}>
-              <h3 style={{ color: C.navy, marginTop: 0 }}>
-                خلاصه حساب فروشنده
-              </h3>
+          {profileTab === 'verification' && (
+  <div style={panel}>
+    <h3 style={{ color: C.navy, marginTop: 0 }}>
+      احراز هویت فروشنده
+    </h3>
 
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit,minmax(125px,1fr))',
-                gap: 12,
-              }}>
-                {[
-                  { title: 'محصولات', value: products.length },
-                  { title: 'سفارش‌ها', value: orders.length },
-                  { title: 'مشتریان', value: customers.length },
-                  { title: 'شعبه‌ها', value: branches.length },
-                ].map(item => (
-                  <div key={item.title} style={{
-                    background: C.bg,
-                    borderRadius: 13,
-                    padding: 17,
-                  }}>
-                    <div style={{ color: C.muted, fontSize: 12 }}>
-                      {item.title}
-                    </div>
-                    <strong style={{
-                      display: 'block',
-                      fontSize: 25,
-                      color: C.navy,
-                      marginTop: 8,
-                    }}>
-                      {item.value.toLocaleString('fa-IR')}
-                    </strong>
-                  </div>
-                ))}
-              </div>
+    <p style={{ color: C.muted, lineHeight: 2 }}>
+      درخواست احراز هویت حساب فروشندگی خود را ثبت کنید.
+      بررسی نهایی توسط مدیر سامانه انجام می‌شود.
+    </p>
 
-              <h3 style={{ color: C.navy }}>اطلاعات حساب</h3>
-              <p>نام صاحب حساب: {fullName || 'ثبت نشده'}</p>
-              <p>نام فروشگاه: {businessName || 'ثبت نشده'}</p>
-              <p>ایمیل: {user?.email || '—'}</p>
-              <p>وضعیت: حساب فعال</p>
+    <div style={{
+      background: '#fff4dc',
+      color: '#946200',
+      padding: 14,
+      borderRadius: 12,
+      marginBottom: 18,
+    }}>
+      وضعیت فعلی: در انتظار بررسی
+    </div>
 
-              <button
-                type="button"
-                style={primary}
-                onClick={() => setProfileTab('personal')}
-              >
-                ویرایش اطلاعات شخصی
-              </button>
-            </div>
-          )}
+    <div style={{
+      background: C.bg,
+      padding: 15,
+      borderRadius: 12,
+      lineHeight: 2,
+    }}>
+      <strong>مراحل احراز هویت</strong>
+      <p>۱. تکمیل اطلاعات شخصی</p>
+      <p>۲. تکمیل اطلاعات فروشگاه</p>
+      <p>۳. ارسال درخواست بررسی</p>
+      <p>۴. بررسی توسط مدیریت NOVA</p>
+    </div>
 
+    <button
+      type="button"
+      disabled={busy || !user?.id}
+      style={primary}
+      onClick={async () => {
+        setBusy(true);
+        setError('');
+        setMessage('');
+
+        try {
+          const { error } = await supabase
+            .from('seller_private_profiles')
+            .upsert({
+              user_id: user.id,
+              phone: sellerPhone || null,
+              address: sellerAddress || null,
+              verification_status: 'pending',
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'user_id' });
+
+          if (error) throw error;
+
+          setMessage('درخواست احراز هویت با موفقیت ثبت شد.');
+        } catch (e: any) {
+          setError(e.message || 'ثبت درخواست انجام نشد.');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? 'در حال ثبت...' : 'ثبت درخواست احراز هویت'}
+    </button>
+
+    {message && (
+      <p style={{ color: '#07875d', fontWeight: 700 }}>
+        {message}
+      </p>
+    )}
+
+    {error && (
+      <p style={{ color: '#dc2626' }}>{error}</p>
+    )}
+  </div>
+)}
           {profileTab === 'personal' && (
             <div style={panel}>
               <h3 style={{ color: C.navy, marginTop: 0 }}>
