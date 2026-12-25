@@ -3053,8 +3053,8 @@ if (user?.user_metadata?.account_type === 'buyer') {
           </p>
         </div>
         <span style={{
-          background: '#fff4d6',
-          color: '#946200',
+          background: sellerVerificationStatus === 'approved' ? '#dcfce7' : sellerVerificationStatus === 'rejected' ? '#fee2e2' : '#fff4d6',
+color: sellerVerificationStatus === 'approved' ? '#166534' : sellerVerificationStatus === 'rejected' ? '#b91c1c' : '#946200',
           padding: '12px 18px',
           borderRadius: 12,
           fontWeight: 700
