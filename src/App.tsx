@@ -125,6 +125,7 @@ const [showHome, setShowHome] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [fullName, setFullName] = useState('');
 const [accountType, setAccountType] = useState<'seller' | 'buyer'>('seller');
 const [buyerFullName, setBuyerFullName] = useState('');
