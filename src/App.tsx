@@ -278,6 +278,9 @@ if (sellerPrivateError) throw sellerPrivateError;
 
 setSellerPhone(sellerPrivateData?.phone || '');
 setSellerAddress(sellerPrivateData?.address || '');
+setSellerVerificationStatus(
+  sellerPrivateData?.verification_status || 'not_submitted'
+);
       const org = await loadOrganization(userId);
 
       if (!org) {
