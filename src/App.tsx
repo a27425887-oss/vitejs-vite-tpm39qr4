@@ -270,7 +270,7 @@ setAvatarUrl(profileData?.avatar_url || '');
 const { data: sellerPrivateData, error: sellerPrivateError } =
   await supabase
     .from('seller_private_profiles')
-    .select('phone, address')
+    .select('phone, address, verification_status')
     .eq('user_id', userId)
     .maybeSingle();
 
