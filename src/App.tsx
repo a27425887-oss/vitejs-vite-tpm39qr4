@@ -1091,7 +1091,22 @@ if (userUpdateError) throw userUpdateError;
 
       if (error) throw error;
     }
+const { error: storeSaveError } = await supabase
+  .from('seller_store_profiles')
+  .upsert({
+    user_id: user.id,
+    store_name: businessName.trim() || null,
+    category: storeCategory || null,
+    description: storeDescription.trim() || null,
+    website: storeWebsite.trim() || null,
+    instagram: storeInstagram.trim() || null,
+    city: storeCity.trim() || null,
+    address: sellerAddress.trim() || null,
+    contact_email: storeEmail.trim() || null,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'user_id' });
 
+if (storeSaveError) throw storeSaveError;
     setMessage('اطلاعات پروفایل فروشنده ذخیره شد.');
     await loadData(user.id);
   } catch (reason) {
