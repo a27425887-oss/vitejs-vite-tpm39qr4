@@ -3119,30 +3119,37 @@ if (user?.user_metadata?.account_type === 'buyer') {
           )}
 
           {profileTab === 'security' && (
-            <div style={panel}>
-              <h3 style={{ color: C.navy, marginTop: 0 }}>
-                امنیت حساب کاربری
-              </h3>
-              <p>ایمیل حساب: {user?.email || '—'}</p>
-              <p style={{
-                direction: 'ltr',
-                overflowWrap: 'anywhere',
-                fontSize: 12,
-                color: C.muted,
-              }}>
-                شناسه کاربر: {user?.id || '—'}
-              </p>
-              <div style={{
-                background: C.bg,
-                borderRadius: 12,
-                padding: 15,
-                lineHeight: 2,
-              }}>
-                برای تغییر رمز عبور از گزینه فراموشی رمز عبور
-                در صفحه ورود استفاده کنید.
-              </div>
-            </div>
-          )}
+  <div style={panel}>
+    <h3 style={{ color: C.navy, marginTop: 0 }}>
+      امنیت حساب کاربری
+    </h3>
+    <p>ایمیل حساب: {user?.email || '—'}</p>
+    <p style={{ direction: 'ltr', overflowWrap: 'anywhere', fontSize: 12, color: C.muted }}>
+      شناسه کاربر: {user?.id || '—'}
+    </p>
+
+    <h4>تغییر رمز عبور</h4>
+    <form onSubmit={saveSellerPassword}>
+      <Field
+        label="رمز عبور جدید"
+        value={newPassword}
+        onChange={setNewPassword}
+        type="password"
+        placeholder="حداقل ۸ کاراکتر"
+      />
+      <Field
+        label="تکرار رمز عبور جدید"
+        value={confirmNewPassword}
+        onChange={setConfirmNewPassword}
+        type="password"
+        placeholder="تکرار رمز جدید"
+      />
+      <button type="submit" disabled={busy} style={primary}>
+        {busy ? 'در حال ذخیره...' : 'تغییر رمز عبور'}
+      </button>
+    </form>
+  </div>
+)}
         </>
       );
     }
