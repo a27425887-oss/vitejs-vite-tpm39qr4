@@ -809,29 +809,7 @@ async function addOrder(event: FormEvent) {
     setOrderCustomerId('');
     setOrderTotal('');
     setOrderStatus('pending');
-  setCart([]);
-
-const { data: refreshedOrders, error: refreshError } = await supabase
-  .from('orders')
-  .select('id, product_name, quantity, total_amount, status, created_at')
-  .eq('buyer_user_id', user.id)
-  .order('created_at', { ascending: false });
-
-if (refreshError) throw refreshError;
-
-setBuyerOrders(refreshedOrders || []);
-setMessage('سفارش شما ثبت شد.');
-
-const { data: updatedOrders, error: ordersError } = await supabase
-  .from('orders')
-  .select('id, product_name, quantity, total_amount, status, created_at')
-  .eq('buyer_user_id', user.id)
-  .order('created_at', { ascending: false });
-
-if (ordersError) throw ordersError;
-
-setBuyerOrders(updatedOrders || []);
-setBuyerTab('سفارش‌های من');
+  
 
     await loadData(user.id);
   } catch (reason) {
