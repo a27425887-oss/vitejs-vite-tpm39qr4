@@ -1067,6 +1067,8 @@ async function saveSellerPassword(event: FormEvent) {
   }
 }
 async function saveProfile(event: FormEvent) {
+
+async function saveProfile(event: FormEvent) {
   event.preventDefault();
 
   if (!user?.id) return;
@@ -1075,10 +1077,12 @@ async function saveProfile(event: FormEvent) {
   clearNotice();
 
   try {
-const { error: userUpdateError } = await supabase.auth.updateUser({
-  data: { full_name: fullName.trim() },
-});
-if (userUpdateError) throw userUpdateError;
+    const { error: userUpdateError } = await supabase.auth.updateUser({
+      data: { full_name: fullName.trim() },
+    });
+
+    if (userUpdateError) throw userUpdateError;
+
     const { error: saveError } = await supabase
       .from('profiles')
       .upsert({
@@ -1090,51 +1094,23 @@ if (userUpdateError) throw userUpdateError;
 
     if (saveError) throw saveError;
 
-    const { data: existingSeller, error: readError } = await supabase
-      .from('seller_private_profiles')
-      .select('user_id')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    const { error: storeSaveError } = await supabase
+      .from('seller_store_profiles')
+      .upsert({
+        user_id: user.id,
+        store_name: businessName.trim() || null,
+        category: storeCategory || null,
+        description: storeDescription.trim() || null,
+        website: storeWebsite.trim() || null,
+        instagram: storeInstagram.trim() || null,
+        city: storeCity.trim() || null,
+        address: sellerAddress.trim() || null,
+        contact_email: storeEmail.trim() || null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' });
 
-    if (readError) throw readError;
+    if (storeSaveError) throw storeSaveError;
 
-    if (existingSeller) {
-      const { error } = await supabase
-        .from('seller_private_profiles')
-        .update({
-          phone: sellerPhone.trim(),
-          address: sellerAddress.trim(),
-        })
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-    } else {
-      const { error } = await supabase
-        .from('seller_private_profiles')
-        .insert({
-          user_id: user.id,
-          phone: sellerPhone.trim(),
-          address: sellerAddress.trim(),
-        });
-
-      if (error) throw error;
-    }
-const { error: storeSaveError } = await supabase
-  .from('seller_store_profiles')
-  .upsert({
-    user_id: user.id,
-    store_name: businessName.trim() || null,
-    category: storeCategory || null,
-    description: storeDescription.trim() || null,
-    website: storeWebsite.trim() || null,
-    instagram: storeInstagram.trim() || null,
-    city: storeCity.trim() || null,
-    address: sellerAddress.trim() || null,
-    contact_email: storeEmail.trim() || null,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
-
-if (storeSaveError) throw storeSaveError;
     setMessage('اطلاعات پروفایل فروشنده ذخیره شد.');
     await loadData(user.id);
   } catch (reason) {
@@ -1143,6 +1119,7 @@ if (storeSaveError) throw storeSaveError;
     setBusy(false);
   }
 }
+
 async function saveBuyerProfile(event: FormEvent) {
   event.preventDefault();
 
