@@ -441,6 +441,14 @@ setFinancialExpenses(expenseResult.error ? [] : expenseResult.data || []);
       listener.subscription.unsubscribe();
     };
   }, [loadData]);
+useEffect(() => {
+  if (!organization?.id || !['owner', 'admin'].includes(organizationRole)) {
+    setVerificationRequests([]);
+    return;
+  }
+
+  loadVerificationRequests().catch(showError);
+}, [organization?.id, organizationRole, loadVerificationRequests]);
   useEffect(() => {
     if (user?.user_metadata?.account_type !== 'buyer') {
       setBuyerProducts([]);
