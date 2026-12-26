@@ -158,6 +158,9 @@ const [storeWebsite, setStoreWebsite] = useState('');
 const [storeInstagram, setStoreInstagram] = useState('');
 const [storeEmail, setStoreEmail] = useState('');
 const [sellerVerificationStatus, setSellerVerificationStatus] = useState('not_submitted');
+const [organizationRole, setOrganizationRole] = useState('');
+const [verificationRequests, setVerificationRequests] = useState<Row[]>([]);
+const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
  
 const [avatarUrl, setAvatarUrl] = useState('');
 const [uploadingAvatar, setUploadingAvatar] = useState(false);
