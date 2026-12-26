@@ -1066,7 +1066,6 @@ async function saveSellerPassword(event: FormEvent) {
     setBusy(false);
   }
 }
-async function saveProfile(event: FormEvent) {
 
 async function saveProfile(event: FormEvent) {
   event.preventDefault();
@@ -3584,5 +3583,5 @@ if (user?.user_metadata?.account_type === 'buyer') {
     </div>
   );
 }
-}
+
 export default App;
