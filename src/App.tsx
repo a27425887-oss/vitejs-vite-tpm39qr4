@@ -3036,10 +3036,10 @@ if (user?.user_metadata?.account_type === 'buyer') {
             </div>
           )}
 
-          {profileTab === 'store' && (
+                   {profileTab === 'store' && (
             <div style={panel}>
               <h3 style={{ color: C.navy, marginTop: 0 }}>
-                اطلاعات فروشگاه
+                تکمیل اطلاعات فروشگاه
               </h3>
 
               <form onSubmit={saveProfile}>
@@ -3050,12 +3050,73 @@ if (user?.user_metadata?.account_type === 'buyer') {
                   placeholder="نام فروشگاه"
                 />
 
+                <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+                  دسته‌بندی فروشگاه
+                  <select
+                    style={inputStyle}
+                    value={storeCategory}
+                    onChange={e => setStoreCategory(e.target.value)}
+                  >
+                    <option value="">انتخاب دسته‌بندی</option>
+                    <option value="فروشگاه اینترنتی">فروشگاه اینترنتی</option>
+                    <option value="پوشاک">پوشاک</option>
+                    <option value="کالای دیجیتال">کالای دیجیتال</option>
+                    <option value="لوازم خانه">لوازم خانه</option>
+                    <option value="خدمات">خدمات</option>
+                    <option value="سایر">سایر</option>
+                  </select>
+                </label>
+
+                <Field
+                  label="شهر"
+                  value={storeCity}
+                  onChange={setStoreCity}
+                  placeholder="نام شهر"
+                />
+
                 <Field
                   label="نشانی فروشگاه"
                   value={sellerAddress}
                   onChange={setSellerAddress}
                   placeholder="استان، شهر، نشانی"
                 />
+
+                <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+                  توضیحات فروشگاه
+                  <textarea
+                    style={{ ...inputStyle, minHeight: 100, resize: 'vertical' }}
+                    value={storeDescription}
+                    onChange={e => setStoreDescription(e.target.value)}
+                    placeholder="درباره فروشگاه و محصولات خود بنویسید"
+                  />
+                </label>
+
+                <Field
+                  label="ایمیل تماس"
+                  type="email"
+                  value={storeEmail}
+                  onChange={setStoreEmail}
+                  placeholder="example@email.com"
+                />
+
+                <Field
+                  label="وب‌سایت"
+                  type="url"
+                  value={storeWebsite}
+                  onChange={setStoreWebsite}
+                  placeholder="https://example.com"
+                />
+
+                <Field
+                  label="صفحه اینستاگرام"
+                  value={storeInstagram}
+                  onChange={setStoreInstagram}
+                  placeholder="@yourstore"
+                />
+
+                <p style={{ color: C.muted, fontSize: 12 }}>
+                  اطلاعات تماس و فروشگاه برای تکمیل پروفایل کسب‌وکار استفاده می‌شود.
+                </p>
 
                 <button type="submit" disabled={busy} style={primary}>
                   {busy ? 'در حال ذخیره...' : 'ذخیره اطلاعات فروشگاه'}
