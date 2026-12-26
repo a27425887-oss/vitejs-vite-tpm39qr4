@@ -3301,24 +3301,70 @@ setSellerVerificationStatus('pending');
   </div>
 )}
 
-          {profileTab === 'finance' && (
-            <div style={panel}>
-              <h3 style={{ color: C.navy, marginTop: 0 }}>
-                امور مالی فروشنده
-              </h3>
-              <p>مدیریت درآمد، تسویه حساب و اطلاعات مالی فروشگاه.</p>
-              <div style={{
-                background: C.bg,
-                padding: 15,
-                borderRadius: 12,
-                color: C.muted,
-                lineHeight: 2,
-              }}>
-                خدمات پرداخت و تسویه هنوز به درگاه پرداخت متصل نشده‌اند.
-                این بخش پس از راه‌اندازی سیستم پرداخت فعال خواهد شد.
-              </div>
-            </div>
-          )}
+         {profileTab === 'finance' && (
+  <div style={{ ...panel, display: 'grid', gap: 18 }}>
+    <h3 style={{ color: C.navy, margin: 0 }}>
+      داشبورد مالی فروشنده
+    </h3>
+
+    <div style={{
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))',
+      gap: 12
+    }}>
+      <div style={{ background: C.bg, padding: 16, borderRadius: 12 }}>
+        <b>مجموع درآمد</b>
+        <h3>{money(financialIncome.reduce((s, x) => s + Number(x.amount || 0), 0))}</h3>
+      </div>
+
+      <div style={{ background: C.bg, padding: 16, borderRadius: 12 }}>
+        <b>مجموع هزینه‌ها</b>
+        <h3>{money(financialExpenses.reduce((s, x) => s + Number(x.amount || 0), 0))}</h3>
+      </div>
+
+      <div style={{ background: C.bg, padding: 16, borderRadius: 12 }}>
+        <b>تعداد فاکتورها</b>
+        <h3>{invoices.length.toLocaleString('fa-IR')}</h3>
+      </div>
+    </div>
+
+    <h4>آخرین درآمدها</h4>
+    {financialIncome.length === 0
+      ? <p>هنوز درآمدی ثبت نشده است.</p>
+      : financialIncome.slice(0, 5).map((item, index) => (
+        <div key={item.id || index} style={{
+          padding: 12,
+          borderBottom: `1px solid ${C.border}`
+        }}>
+          {item.title || 'درآمد'} — {money(item.amount)}
+        </div>
+      ))
+    }
+
+    <h4>آخرین هزینه‌ها</h4>
+    {financialExpenses.length === 0
+      ? <p>هنوز هزینه‌ای ثبت نشده است.</p>
+      : financialExpenses.slice(0, 5).map((item, index) => (
+        <div key={item.id || index} style={{
+          padding: 12,
+          borderBottom: `1px solid ${C.border}`
+        }}>
+          {item.title || 'هزینه'} — {money(item.amount)}
+        </div>
+      ))
+    }
+
+    <div style={{
+      background: C.bg,
+      padding: 14,
+      borderRadius: 12,
+      lineHeight: 2
+    }}>
+      پرداخت آنلاین و تسویه‌حساب بانکی هنوز فعال نیست.
+      اطلاعات مالی این بخش، گزارش درآمد و هزینه‌های ثبت‌شده است.
+    </div>
+  </div>
+)}
 
           {profileTab === 'security' && (
   <div style={panel}>
