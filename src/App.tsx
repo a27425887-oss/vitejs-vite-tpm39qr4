@@ -243,11 +243,13 @@ const [orderStatus, setOrderStatus] = useState('pending');
 
     if (membershipError) throw membershipError;
 
-    if (!membership?.organization_id) {
-      setOrganization(null);
-      return null;
-    }
+setOrganizationRole(membership?.role || '');
 
+if (!membership?.organization_id) {
+  setOrganization(null);
+  setOrganizationRole('');
+  return null;
+}
     const { data, error: orgError } = await supabase
       .from('nova_organizations')
       .select('*')
