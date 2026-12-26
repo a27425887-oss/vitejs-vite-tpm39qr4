@@ -3131,180 +3131,232 @@ if (user?.user_metadata?.account_type === 'buyer') {
           )}
 
          {profileTab === 'verification' && (
+  
+{profileTab === 'verification' && (
   <div style={{ display: 'grid', gap: 20 }}>
-    <div style={{
-      background: '#fff',
-      border: '1px solid #e5e7eb',
-      borderRadius: 20,
-      padding: 24
-    }}>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: 15
-      }}>
-        <div>
-          <h2 style={{ color: '#172554', margin: 0 }}>
-            احراز هویت فروشنده
-          </h2>
-          <p style={{ color: '#64748b', lineHeight: 2 }}>
-            وضعیت درخواست و مراحل بررسی حساب فروشندگی
-          </p>
-        </div>
-        <span style={{
-          background: sellerVerificationStatus === 'approved' ? '#dcfce7' : sellerVerificationStatus === 'rejected' ? '#fee2e2' : '#fff4d6',
-color: sellerVerificationStatus === 'approved' ? '#166534' : sellerVerificationStatus === 'rejected' ? '#b91c1c' : '#946200',
-          padding: '12px 18px',
-          borderRadius: 12,
-          fontWeight: 700
-        }}>
+    <div style={panel}>
+      <h2 style={{ color: C.navy, marginTop: 0 }}>
+        احراز هویت فروشنده
+      </h2>
+
+      <p style={{ color: C.muted, lineHeight: 2 }}>
+        وضعیت درخواست:
+        {' '}
+        <strong>
           {sellerVerificationStatus === 'approved'
-  ? 'تأیید شده'
-  : sellerVerificationStatus === 'rejected'
-  ? 'نیازمند اصلاح'
-  : sellerVerificationStatus === 'pending'
-  ? 'در انتظار بررسی'
-  : 'هنوز ثبت نشده'}
-        </span>
-      </div>
+            ? 'تأیید شده'
+            : sellerVerificationStatus === 'rejected'
+            ? 'نیازمند اصلاح'
+            : sellerVerificationStatus === 'pending'
+            ? 'در انتظار بررسی'
+            : 'ثبت نشده'}
+        </strong>
+      </p>
 
-      <div style={{
-        background: '#f5f6fb',
-        borderRadius: 16,
-        padding: 20,
-        marginTop: 20
-      }}>
-        <h3 style={{ color: '#172554' }}>مراحل درخواست</h3>
+      <form
+        onSubmit={async event => {
+          event.preventDefault();
 
-        {[
-          'تکمیل اطلاعات شخصی',
-          'تکمیل اطلاعات فروشگاه',
-          'ثبت درخواست احراز هویت',
-          'بررسی توسط مدیریت NOVA'
-        ].map((step, index) => (
-          <div key={index} style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '12px 0',
-            borderBottom: index === 3 ? 'none' : '1px solid #e5e7eb'
-          }}>
-            <span style={{
-              width: 30,
-              height: 30,
-              borderRadius: '50%',
-              background: index === 2 ? '#7c5cfc' : '#e5e7eb',
-              color: index === 2 ? '#fff' : '#475569',
-              display: 'grid',
-              placeItems: 'center',
-              fontWeight: 700
-            }}>
-              {index + 1}
-            </span>
-            <span style={{ color: '#334155' }}>{step}</span>
-          </div>
-        ))}
-      </div>
+          if (!sellerPhone.trim() || !sellerAddress.trim()) {
+            showError('شماره تماس و نشانی فروشگاه را وارد کنید.');
+            return;
+          }
 
-      <div style={{
-        background: '#f8fafc',
-        borderRadius: 14,
-        padding: 18,
-        marginTop: 20
-      }}>
-        <h3 style={{ marginTop: 0, color: '#172554' }}>
-          اطلاعات تماس فروشنده
-        </h3>
-
-        <label style={{ display: 'block', marginBottom: 8 }}>
-          شماره تماس
-        </label>
-        <input
-          value={sellerPhone}
-          onChange={e => setSellerPhone(e.target.value)}
-          placeholder="شماره تماس"
-          style={{
-            width: '100%',
-            boxSizing: 'border-box',
-            padding: 14,
-            border: '1px solid #dbe0ea',
-            borderRadius: 10,
-            marginBottom: 16
-          }}
-        />
-
-        <label style={{ display: 'block', marginBottom: 8 }}>
-          نشانی فروشگاه
-        </label>
-        <textarea
-          value={sellerAddress}
-          onChange={e => setSellerAddress(e.target.value)}
-          placeholder="نشانی فروشگاه"
-          rows={3}
-          style={{
-            width: '100%',
-            boxSizing: 'border-box',
-            padding: 14,
-            border: '1px solid #dbe0ea',
-            borderRadius: 10,
-            resize: 'vertical'
-          }}
-        />
-      </div>
-
-      <button
-        type="button"
-        disabled={busy || !user?.id}
-        style={{
-          ...primary,
-          width: '100%',
-          marginTop: 20,
-          opacity: busy ? 0.6 : 1
-        }}
-        onClick={async () => {
           setBusy(true);
-          setError('');
-          setMessage('');
+          clearNotice();
 
           try {
-            const { error } = await supabase
-              .from('seller_private_profiles')
-              .upsert({
-                user_id: user.id,
-                phone: sellerPhone || null,
-                address: sellerAddress || null,
-                verification_status: 'pending',
-                updated_at: new Date().toISOString()
-              }, { onConflict: 'user_id' });
+            const { error: submitError } = await supabase.rpc(
+              'nova_submit_seller_verification',
+              {
+                p_phone: sellerPhone.trim(),
+                p_address: sellerAddress.trim(),
+              }
+            );
 
-            if (error) throw error;
-setSellerVerificationStatus('pending');
+            if (submitError) throw submitError;
 
-            setMessage('درخواست شما با موفقیت ثبت شد و در انتظار بررسی است.');
-          } catch (e: any) {
-            setError(e.message || 'ثبت درخواست انجام نشد.');
+            setSellerVerificationStatus('pending');
+            setMessage('درخواست احراز هویت ثبت شد و در انتظار بررسی است.');
+            await loadData(user.id);
+          } catch (reason) {
+            showError(reason);
           } finally {
             setBusy(false);
           }
         }}
       >
-        {busy ? 'در حال ثبت...' : 'ثبت درخواست احراز هویت'}
-      </button>
+        <Field
+          label="شماره تماس"
+          value={sellerPhone}
+          onChange={setSellerPhone}
+          placeholder="شماره تماس معتبر"
+        />
 
-      {message && (
-        <p style={{ color: '#07875d', fontWeight: 700 }}>
-          {message}
-        </p>
-      )}
+        <label style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>
+          نشانی فروشگاه
+          <textarea
+            value={sellerAddress}
+            onChange={event => setSellerAddress(event.target.value)}
+            rows={3}
+            style={{ ...inputStyle, resize: 'vertical' }}
+            placeholder="استان، شهر و نشانی فروشگاه"
+          />
+        </label>
 
-      {error && (
-        <p style={{ color: '#dc2626' }}>{error}</p>
-      )}
+        <button
+          type="submit"
+          disabled={busy || !user?.id}
+          style={{ ...primary, width: '100%' }}
+        >
+          {busy ? 'در حال ثبت...' : 'ثبت درخواست احراز هویت'}
+        </button>
+      </form>
     </div>
+
+    {['owner', 'admin'].includes(organizationRole) && (
+      <div style={panel}>
+        <h3 style={{ color: C.navy, marginTop: 0 }}>
+          درخواست‌های احراز هویت اعضای سازمان
+        </h3>
+
+        {verificationRequests.length === 0 ? (
+          <p style={{ color: C.muted }}>
+            درخواستی برای بررسی وجود ندارد.
+          </p>
+        ) : (
+          verificationRequests.map(request => (
+            <div
+              key={request.user_id}
+              style={{
+                border: `1px solid ${C.border}`,
+                borderRadius: 14,
+                padding: 16,
+                marginBottom: 14,
+              }}
+            >
+              <p>
+                <strong>شناسه کاربر:</strong>
+                <span style={{ direction: 'ltr', overflowWrap: 'anywhere' }}>
+                  {' '}{request.user_id}
+                </span>
+              </p>
+
+              <p><strong>شماره تماس:</strong> {request.phone || '—'}</p>
+              <p><strong>نشانی:</strong> {request.address || '—'}</p>
+              <p>
+                <strong>وضعیت:</strong>
+                {' '}
+                {request.verification_status === 'approved'
+                  ? 'تأیید شده'
+                  : request.verification_status === 'rejected'
+                  ? 'رد شده'
+                  : 'در انتظار بررسی'}
+              </p>
+
+              {request.review_note && (
+                <p style={{ color: C.muted }}>
+                  یادداشت بررسی: {request.review_note}
+                </p>
+              )}
+
+              <textarea
+                value={reviewNotes[request.user_id] || ''}
+                onChange={event =>
+                  setReviewNotes(previous => ({
+                    ...previous,
+                    [request.user_id]: event.target.value,
+                  }))
+                }
+                placeholder="یادداشت مدیر برای این درخواست"
+                rows={2}
+                style={{ ...inputStyle, resize: 'vertical' }}
+              />
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  disabled={busy || request.verification_status === 'approved'}
+                  style={primary}
+                  onClick={async () => {
+                    setBusy(true);
+                    clearNotice();
+
+                    try {
+                      const { error: reviewError } = await supabase.rpc(
+                        'nova_review_seller_verification',
+                        {
+                          p_user_id: request.user_id,
+                          p_status: 'approved',
+                          p_note: reviewNotes[request.user_id] || '',
+                        }
+                      );
+
+                      if (reviewError) throw reviewError;
+
+                      setMessage('درخواست با موفقیت تأیید شد.');
+                      await loadVerificationRequests();
+                    } catch (reason) {
+                      showError(reason);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  تأیید درخواست
+                </button>
+
+                <button
+                  type="button"
+                  disabled={busy || request.verification_status === 'rejected'}
+                  style={{
+                    ...secondary,
+                    color: '#b91c1c',
+                    borderColor: '#fecaca',
+                  }}
+                  onClick={async () => {
+                    const note = (reviewNotes[request.user_id] || '').trim();
+
+                    if (!note) {
+                      showError('برای رد درخواست، نوشتن دلیل الزامی است.');
+                      return;
+                    }
+
+                    setBusy(true);
+                    clearNotice();
+
+                    try {
+                      const { error: reviewError } = await supabase.rpc(
+                        'nova_review_seller_verification',
+                        {
+                          p_user_id: request.user_id,
+                          p_status: 'rejected',
+                          p_note: note,
+                        }
+                      );
+
+                      if (reviewError) throw reviewError;
+
+                      setMessage('درخواست رد شد و یادداشت ثبت گردید.');
+                      await loadVerificationRequests();
+                    } catch (reason) {
+                      showError(reason);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  رد درخواست
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    )}
   </div>
 )}
+
 
          {profileTab === 'finance' && (
   <div style={{ ...panel, display: 'grid', gap: 18 }}>
