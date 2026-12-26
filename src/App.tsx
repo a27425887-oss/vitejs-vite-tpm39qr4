@@ -3129,9 +3129,6 @@ if (user?.user_metadata?.account_type === 'buyer') {
               </form>
             </div>
           )}
-
-         {profileTab === 'verification' && (
-  
 {profileTab === 'verification' && (
   <div style={{ display: 'grid', gap: 20 }}>
     <div style={panel}>
