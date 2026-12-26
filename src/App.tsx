@@ -261,7 +261,22 @@ if (!membership?.organization_id) {
     setOrganization(data || null);
     return data || null;
   }, []);
+const loadVerificationRequests = useCallback(async () => {
+  if (!organization?.id || !['owner', 'admin'].includes(organizationRole)) {
+    setVerificationRequests([]);
+    return;
+  }
 
+  const { data, error } = await supabase
+    .from('seller_private_profiles')
+    .select('user_id, phone, address, verification_status, created_at, review_note')
+    .eq('organization_id', organization.id)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+
+  setVerificationRequests(data || []);
+}, [organization?.id, organizationRole]);
   const loadData = useCallback(async (userId: string) => {
     setBusy(true);
     clearNotice();
