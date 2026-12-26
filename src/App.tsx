@@ -3584,5 +3584,5 @@ if (user?.user_metadata?.account_type === 'buyer') {
     </div>
   );
 }
-
+}
 export default App;
