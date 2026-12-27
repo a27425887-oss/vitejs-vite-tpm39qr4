@@ -3194,6 +3194,19 @@ p_national_code: sellerNationalCode.trim(),
             setBusy(false);
           }
         }}
+<Field
+  label="نام و نام خانوادگی صاحب فروشگاه"
+  value={sellerFullName}
+  onChange={setSellerFullName}
+  placeholder="نام کامل"
+/>
+
+<Field
+  label="کد ملی"
+  value={sellerNationalCode}
+  onChange={setSellerNationalCode}
+  placeholder="۱۰ رقم"
+ />
       >
         <Field
           label="شماره تماس"
