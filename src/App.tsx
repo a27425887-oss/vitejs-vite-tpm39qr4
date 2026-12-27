@@ -3159,11 +3159,16 @@ if (user?.user_metadata?.account_type === 'buyer') {
         onSubmit={async event => {
           event.preventDefault();
 
-          if (!sellerPhone.trim() || !sellerAddress.trim()) {
-            showError('شماره تماس و نشانی فروشگاه را وارد کنید.');
-            return;
-          }
-
+          if (
+  !sellerFullName.trim() ||
+  !sellerNationalCode.trim() ||
+  !sellerPhone.trim() ||
+  !sellerAddress.trim()
+) {
+  showError('تمام اطلاعات هویتی و تماس را تکمیل کنید.');
+  return;
+}
+     
           setBusy(true);
           clearNotice();
 
