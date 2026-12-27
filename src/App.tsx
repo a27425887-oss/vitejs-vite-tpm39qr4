@@ -560,15 +560,22 @@ useEffect(() => {
 async function updateOrderStatus(record: Row, status: string) {
   if (!user?.id || !organization?.id) return;
 
+  if (!['processing', 'shipped'].includes(status)) {
+    showError('این وضعیت از این بخش قابل ثبت نیست.');
+    return;
+  }
+
   setBusy(true);
   clearNotice();
 
   try {
-    const { error } = await supabase
-      .from('orders')
-      .update({ status })
-      .eq('id', record.id)
-      .eq('organization_id', organization.id);
+    const { error } = await supabase.rpc(
+      'nova_update_order_status',
+      {
+        p_order_id: record.id,
+        p_status: status,
+      }
+    );
 
     if (error) throw error;
 
