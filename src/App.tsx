@@ -273,7 +273,7 @@ const loadVerificationRequests = useCallback(async () => {
 
   const { data, error } = await supabase
     .from('seller_private_profiles')
-    .select('user_id, phone, address, verification_status, created_at, review_note')
+    .select('user_id, owner_full_name, phone, address, verification_status, created_at, review_note')
     .eq('organization_id', organization.id)
     .order('created_at', { ascending: false });
 
