@@ -308,6 +308,8 @@ if (sellerPrivateError) throw sellerPrivateError;
 
 setSellerPhone(sellerPrivateData?.phone || '');
 setSellerAddress(sellerPrivateData?.address || '');
+setSellerFullName(sellerPrivateData?.owner_full_name || '');
+setSellerNationalCode(sellerPrivateData?.national_code || '');
 setSellerVerificationStatus(
   sellerPrivateData?.verification_status || 'not_submitted'
 );
