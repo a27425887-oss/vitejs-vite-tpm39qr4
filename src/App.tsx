@@ -3031,6 +3031,7 @@ if (user?.user_metadata?.account_type === 'buyer') {
                   onChange={setFullName}
                   placeholder="نام کامل"
                 />
+<p><strong>نام صاحب فروشگاه:</strong> {request.owner_full_name || '—'}</p>
 
                 <Field
                   label="شماره تماس"
