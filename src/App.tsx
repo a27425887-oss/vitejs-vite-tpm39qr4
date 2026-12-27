@@ -3211,7 +3211,66 @@ if (user?.user_metadata?.account_type === 'buyer') {
         </button>
       </form>
     </div>
+{sellerVerificationStatus === 'approved' && (
+  <div style={panel}>
+    <h3 style={{ color: C.navy, marginTop: 0 }}>
+      اطلاعات حساب تسویه فروشنده
+    </h3>
 
+    <p style={{ color: C.muted, lineHeight: 2 }}>
+      ثبت اطلاعات تسویه فقط پس از تأیید مدیر امکان‌پذیر است.
+    </p>
+
+    <form
+      onSubmit={async event => {
+        event.preventDefault();
+        setBusy(true);
+        clearNotice();
+
+        try {
+          const { error } = await supabase.rpc(
+            'nova_save_seller_payout',
+            {
+              p_iban: payoutIban.trim().toUpperCase(),
+              p_account_holder_name: payoutHolder.trim(),
+            }
+          );
+
+          if (error) throw error;
+
+          setMessage('اطلاعات حساب تسویه ذخیره شد.');
+          await loadData(user.id);
+        } catch (reason) {
+          showError(reason);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <Field
+        label="شماره شبا"
+        value={payoutIban}
+        onChange={setPayoutIban}
+        placeholder="IR و ۲۴ رقم"
+      />
+
+      <Field
+        label="نام صاحب حساب"
+        value={payoutHolder}
+        onChange={setPayoutHolder}
+        placeholder="نام صاحب حساب بانکی"
+      />
+
+      <button
+        type="submit"
+        disabled={busy}
+        style={primary}
+      >
+        {busy ? 'در حال ذخیره...' : 'ذخیره اطلاعات تسویه'}
+      </button>
+    </form>
+  </div>
+)}
     {['owner', 'admin'].includes(organizationRole) && (
       <div style={panel}>
         <h3 style={{ color: C.navy, marginTop: 0 }}>
