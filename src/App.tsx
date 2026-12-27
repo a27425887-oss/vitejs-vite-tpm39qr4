@@ -150,6 +150,8 @@ const [error, setError] = useState('');
 
   const [businessName, setBusinessName] = useState('');
 const [sellerPhone, setSellerPhone] = useState('');
+const [sellerFullName, setSellerFullName] = useState('');
+const [sellerNationalCode, setSellerNationalCode] = useState('');
 const [sellerAddress, setSellerAddress] = useState('');
 const [payoutIban, setPayoutIban] = useState('');
 const [payoutHolder, setPayoutHolder] = useState('');
