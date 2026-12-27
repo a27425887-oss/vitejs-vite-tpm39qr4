@@ -3163,20 +3163,20 @@ if (user?.user_metadata?.account_type === 'buyer') {
         </strong>
       </p>
 
-      <form
+            <form
         onSubmit={async event => {
           event.preventDefault();
 
           if (
-  !sellerFullName.trim() ||
-  !sellerNationalCode.trim() ||
-  !sellerPhone.trim() ||
-  !sellerAddress.trim()
-) {
-  showError('تمام اطلاعات هویتی و تماس را تکمیل کنید.');
-  return;
-}
-     
+            !sellerFullName.trim() ||
+            !sellerNationalCode.trim() ||
+            !sellerPhone.trim() ||
+            !sellerAddress.trim()
+          ) {
+            showError('تمام اطلاعات هویتی و تماس را تکمیل کنید.');
+            return;
+          }
+
           setBusy(true);
           clearNotice();
 
@@ -3185,9 +3185,9 @@ if (user?.user_metadata?.account_type === 'buyer') {
               'nova_submit_seller_verification',
               {
                 p_phone: sellerPhone.trim(),
-p_address: sellerAddress.trim(),
-p_full_name: sellerFullName.trim(),
-p_national_code: sellerNationalCode.trim(),
+                p_address: sellerAddress.trim(),
+                p_full_name: sellerFullName.trim(),
+                p_national_code: sellerNationalCode.trim(),
               }
             );
 
@@ -3202,20 +3202,21 @@ p_national_code: sellerNationalCode.trim(),
             setBusy(false);
           }
         }}
-<Field
-  label="نام و نام خانوادگی صاحب فروشگاه"
-  value={sellerFullName}
-  onChange={setSellerFullName}
-  placeholder="نام کامل"
-/>
-
-<Field
-  label="کد ملی"
-  value={sellerNationalCode}
-  onChange={setSellerNationalCode}
-  placeholder="۱۰ رقم"
- />
       >
+        <Field
+          label="نام و نام خانوادگی صاحب فروشگاه"
+          value={sellerFullName}
+          onChange={setSellerFullName}
+          placeholder="نام کامل"
+        />
+
+        <Field
+          label="کد ملی"
+          value={sellerNationalCode}
+          onChange={setSellerNationalCode}
+          placeholder="۱۰ رقم"
+        />
+
         <Field
           label="شماره تماس"
           value={sellerPhone}
