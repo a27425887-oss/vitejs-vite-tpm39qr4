@@ -3177,7 +3177,9 @@ if (user?.user_metadata?.account_type === 'buyer') {
               'nova_submit_seller_verification',
               {
                 p_phone: sellerPhone.trim(),
-                p_address: sellerAddress.trim(),
+p_address: sellerAddress.trim(),
+p_full_name: sellerFullName.trim(),
+p_national_code: sellerNationalCode.trim(),
               }
             );
 
