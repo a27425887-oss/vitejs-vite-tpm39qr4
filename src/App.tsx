@@ -300,7 +300,7 @@ setAvatarUrl(profileData?.avatar_url || '');
 const { data: sellerPrivateData, error: sellerPrivateError } =
   await supabase
     .from('seller_private_profiles')
-    .select('phone, address, verification_status, payout_iban, payout_account_holder_name')
+   .select('owner_full_name, national_code, phone, address, verification_status, payout_iban, payout_account_holder_name')
     .eq('user_id', userId)
     .maybeSingle();
 
