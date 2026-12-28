@@ -141,6 +141,7 @@ useEffect(() => {
 const [buyerTab, setBuyerTab] = useState('خانه');
 const [page, setPage] = useState<Page>('dashboard');
 const [profileTab, setProfileTab] = useState('overview');
+const [showGatewayForm, setShowGatewayForm] = useState(false);
 const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 const [error, setError] = useState('');
 
