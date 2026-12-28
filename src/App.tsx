@@ -3478,20 +3478,70 @@ if (user?.user_metadata?.account_type === 'buyer') {
 {showGatewayForm && (
   <div style={{
     marginTop: 16,
-    padding: 16,
+    padding: 18,
     background: '#fff',
     border: `1px solid ${C.border}`,
-    borderRadius: 12
+    borderRadius: 12,
+    display: 'grid',
+    gap: 12
   }}>
-    <h4>افزودن درگاه پرداخت</h4>
-    <label>نام درگاه</label>
+    <h4 style={{ margin: 0, color: C.navy }}>
+      درخواست راه‌اندازی درگاه پرداخت
+    </h4>
+
+    <label>شرکت ارائه‌دهنده درگاه</label>
+    <select
+      style={inputStyle}
+      value={gatewayName}
+      onChange={(e) => setGatewayName(e.target.value)}
+    >
+      <option value="زرین‌پال">زرین‌پال</option>
+      <option value="زیبال">زیبال</option>
+      <option value="آیدی‌پی">آیدی‌پی</option>
+      <option value="سایر">سایر</option>
+    </select>
+
+    <label>نام فروشگاه</label>
     <input
       style={inputStyle}
-      placeholder="مثلاً زرین‌پال"
+      value={gatewayStoreName}
+      onChange={(e) => setGatewayStoreName(e.target.value)}
+      placeholder="نام فروشگاه را وارد کنید"
     />
-    <p style={{ color: C.muted, lineHeight: 2 }}>
-      فرم اتصال واقعی پس از راه‌اندازی امن سرور فعال می‌شود.
-    </p>
+
+    <div style={{
+      background: C.bg,
+      padding: 12,
+      borderRadius: 10,
+      lineHeight: 2,
+      color: C.muted
+    }}>
+      پس از ثبت درخواست، مدیر سایت باید اطلاعات و شرایط اتصال را بررسی کند.
+      اطلاعات محرمانه در این فرم دریافت نمی‌شود.
+    </div>
+
+    <button
+      type="button"
+      style={primary}
+      onClick={() => {
+        if (!gatewayStoreName.trim()) {
+          setGatewayRequestStatus('لطفاً نام فروشگاه را وارد کنید.');
+          return;
+        }
+        setGatewayRequestStatus(
+          'فرم تکمیل شد؛ برای ارسال و ذخیره درخواست، اتصال سرور لازم است.'
+        );
+      }}
+    >
+      ثبت درخواست اتصال
+    </button>
+
+    {gatewayRequestStatus && (
+      <p style={{ color: C.navy, lineHeight: 2 }}>
+        {gatewayRequestStatus}
+      </p>
+    )}
+
     <button
       type="button"
       style={secondary}
