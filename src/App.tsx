@@ -3453,7 +3453,27 @@ if (user?.user_metadata?.account_type === 'buyer') {
     <h3 style={{ color: C.navy, margin: 0 }}>
       داشبورد مالی فروشنده
     </h3>
-
+    <div style={{
+      background: C.bg,
+      padding: 18,
+      borderRadius: 14,
+      border: `1px solid ${C.border}`
+    }}>
+      <h3 style={{ color: C.navy, marginTop: 0 }}>
+        مدیریت درگاه پرداخت
+      </h3>
+      <p style={{ color: C.muted, lineHeight: 2 }}>
+        محل افزودن و تنظیم درگاه پرداخت فروشگاه.
+        اتصال واقعی در مرحله راه‌اندازی فعال می‌شود.
+      </p>
+      <button
+        type="button"
+        disabled
+        style={{ ...primary, opacity: 0.6, cursor: 'not-allowed' }}
+      >
+        + افزودن درگاه پرداخت
+      </button>
+    </div>
     <div style={{
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))',
