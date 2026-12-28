@@ -3468,12 +3468,39 @@ if (user?.user_metadata?.account_type === 'buyer') {
         اتصال واقعی در مرحله راه‌اندازی فعال می‌شود.
       </p>
       <button
-        type="button"
-        disabled
-        style={{ ...primary, opacity: 0.6, cursor: 'not-allowed' }}
-      >
-        + افزودن درگاه پرداخت
-      </button>
+  type="button"
+  style={primary}
+  onClick={() => setShowGatewayForm(true)}
+>
+  + افزودن درگاه پرداخت
+</button>
+
+{showGatewayForm && (
+  <div style={{
+    marginTop: 16,
+    padding: 16,
+    background: '#fff',
+    border: `1px solid ${C.border}`,
+    borderRadius: 12
+  }}>
+    <h4>افزودن درگاه پرداخت</h4>
+    <label>نام درگاه</label>
+    <input
+      style={inputStyle}
+      placeholder="مثلاً زرین‌پال"
+    />
+    <p style={{ color: C.muted, lineHeight: 2 }}>
+      فرم اتصال واقعی پس از راه‌اندازی امن سرور فعال می‌شود.
+    </p>
+    <button
+      type="button"
+      style={secondary}
+      onClick={() => setShowGatewayForm(false)}
+    >
+      بستن
+    </button>
+  </div>
+)}
     </div>
     <div style={{
       display: 'grid',
